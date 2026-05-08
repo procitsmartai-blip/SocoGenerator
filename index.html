@@ -436,6 +436,68 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
 .empty h3 { font-size: 16px; font-weight: 700; color: var(--ink2); margin-bottom: 6px; }
 .empty p { font-size: 13px; max-width: 340px; margin: 0 auto; }
 
+/* Folder / Path picker */
+.source-tabs {
+  display: flex; gap: 0; margin-bottom: 14px;
+  border: 1px solid var(--border2); border-radius: 7px; overflow: hidden;
+  width: fit-content;
+}
+.source-tab {
+  padding: 7px 16px; font-size: 12px; font-weight: 600;
+  background: var(--surface2); color: var(--ink3);
+  border: none; cursor: pointer; transition: all 0.15s;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.source-tab.active { background: var(--accent); color: #fff; }
+.source-tab:not(.active):hover { background: var(--border); color: var(--ink2); }
+
+.source-panel { display: none; }
+.source-panel.active { display: block; }
+
+.folder-picker-wrap {
+  border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface2); overflow: hidden;
+}
+.folder-path-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+}
+.folder-path-input {
+  flex: 1; padding: 8px 12px;
+  border: 1px solid var(--border2); border-radius: 6px;
+  font-family: 'Fira Code', monospace; font-size: 12px;
+  background: var(--surface); color: var(--ink2);
+  outline: none;
+}
+.folder-path-input::placeholder { color: var(--ink3); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; }
+.folder-path-input:focus { border-color: var(--accent); }
+
+.folder-file-select-wrap {
+  padding: 12px 16px;
+  display: none;
+}
+.folder-file-select-label {
+  font-size: 11px; font-weight: 700; color: var(--ink2); margin-bottom: 6px;
+}
+.folder-file-select {
+  width: 100%; padding: 8px 12px;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px;
+  background: var(--surface); color: var(--ink);
+  outline: none; cursor: pointer; margin-bottom: 10px;
+}
+.folder-file-select:focus { border-color: var(--accent); }
+.folder-files-found {
+  font-size: 11px; color: var(--ink3); margin-top: 6px;
+}
+.folder-api-note {
+  padding: 10px 16px;
+  font-size: 11px; color: var(--ink3);
+  border-top: 1px solid var(--border);
+  line-height: 1.6;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+
 /* Alert */
 .alert {
   display: flex; gap: 10px; align-items: flex-start;
@@ -500,13 +562,47 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
         <div id="supplier-count" style="font-size:12px;color:var(--ink3)"></div>
       </div>
       <div class="card-body">
-        <div class="upload-zone" id="zone-supplier" ondragover="dzOver(event,'zone-supplier')" ondragleave="dzLeave('zone-supplier')" ondrop="dzDrop(event,'supplier')">
-          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'supplier')">
-          <div class="upload-icon-big">📊</div>
-          <h4>Drop Supplier History file here</h4>
-          <p>Excel or CSV · up to 500K rows · 20 cols</p>
-          <div class="upload-loaded-label" id="loaded-supplier" style="display:none">✓ File loaded — map columns below</div>
+        <!-- Source tabs -->
+        <div class="source-tabs">
+          <button class="source-tab active" id="tab-supplier-folder" onclick="switchSourceTab('supplier','folder')">📁 Load from Folder</button>
+          <button class="source-tab" id="tab-supplier-upload" onclick="switchSourceTab('supplier','upload')">⬆ Upload File</button>
         </div>
+
+        <!-- FOLDER PANEL -->
+        <div class="source-panel active" id="src-supplier-folder">
+          <div class="folder-picker-wrap">
+            <div class="folder-path-row">
+              <input class="folder-path-input" id="path-supplier" readonly placeholder="No folder selected — click Browse to pick your shared drive folder…">
+              <button class="btn btn-secondary btn-sm" onclick="browseFolder('supplier')">📂 Browse…</button>
+            </div>
+            <div class="folder-file-select-wrap" id="folder-file-wrap-supplier">
+              <div class="folder-file-select-label">Select file from folder:</div>
+              <select class="folder-file-select" id="folder-file-supplier" onchange="onFolderFileChange('supplier')">
+                <option value="">— select a file —</option>
+              </select>
+              <div class="folder-files-found" id="folder-files-found-supplier"></div>
+            </div>
+            <div class="folder-api-note">
+              ℹ️ The browser will ask for one-time permission to access the folder. Navigate to your network/shared drive in the picker.
+            </div>
+          </div>
+        </div>
+
+        <!-- UPLOAD PANEL -->
+        <div class="source-panel" id="src-supplier-upload">
+          <div class="upload-zone" id="zone-supplier" ondragover="dzOver(event,'zone-supplier')" ondragleave="dzLeave('zone-supplier')" ondrop="dzDrop(event,'supplier')">
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'supplier')">
+            <div class="upload-icon-big">📊</div>
+            <h4>Drop Supplier History file here</h4>
+            <p>Excel or CSV · up to 500K rows · 20 cols</p>
+          </div>
+        </div>
+
+        <!-- Bug 1 fix: loaded label lives outside both panels so it shows regardless of active tab -->
+        <div class="upload-loaded-label" id="loaded-supplier" style="display:none;margin-top:10px;">✓ File loaded — map columns below</div>
+        <!-- Bug 2 fix: progress bar lives at card level so parsing progress is always visible -->
+        <div class="progress-wrap" style="display:none;margin-top:8px;" id="prog-supplier"><div class="progress-bar" id="pb-supplier"></div></div>
+
         <div id="mapper-supplier" style="display:none">
           <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;">Map Columns</div>
           <div class="mapper-grid" id="mapper-supplier-grid"></div>
@@ -516,7 +612,6 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
               <span>Save to Library</span>
             </button>
           </div>
-          <div class="progress-wrap" style="display:none" id="prog-supplier"><div class="progress-bar" id="pb-supplier"></div></div>
         </div>
       </div>
     </div>
@@ -528,13 +623,47 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
         <div id="contract-count" style="font-size:12px;color:var(--ink3)"></div>
       </div>
       <div class="card-body">
-        <div class="upload-zone" id="zone-contract" ondragover="dzOver(event,'zone-contract')" ondragleave="dzLeave('zone-contract')" ondrop="dzDrop(event,'contract')">
-          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'contract')">
-          <div class="upload-icon-big">📑</div>
-          <h4>Drop Contract file here</h4>
-          <p>Excel or CSV · up to 500K rows · 20 cols</p>
-          <div class="upload-loaded-label" id="loaded-contract" style="display:none">✓ File loaded — map columns below</div>
+        <!-- Source tabs -->
+        <div class="source-tabs">
+          <button class="source-tab active" id="tab-contract-folder" onclick="switchSourceTab('contract','folder')">📁 Load from Folder</button>
+          <button class="source-tab" id="tab-contract-upload" onclick="switchSourceTab('contract','upload')">⬆ Upload File</button>
         </div>
+
+        <!-- FOLDER PANEL -->
+        <div class="source-panel active" id="src-contract-folder">
+          <div class="folder-picker-wrap">
+            <div class="folder-path-row">
+              <input class="folder-path-input" id="path-contract" readonly placeholder="No folder selected — click Browse to pick your shared drive folder…">
+              <button class="btn btn-secondary btn-sm" onclick="browseFolder('contract')">📂 Browse…</button>
+            </div>
+            <div class="folder-file-select-wrap" id="folder-file-wrap-contract">
+              <div class="folder-file-select-label">Select file from folder:</div>
+              <select class="folder-file-select" id="folder-file-contract" onchange="onFolderFileChange('contract')">
+                <option value="">— select a file —</option>
+              </select>
+              <div class="folder-files-found" id="folder-files-found-contract"></div>
+            </div>
+            <div class="folder-api-note">
+              ℹ️ The browser will ask for one-time permission to access the folder. Navigate to your network/shared drive in the picker.
+            </div>
+          </div>
+        </div>
+
+        <!-- UPLOAD PANEL -->
+        <div class="source-panel" id="src-contract-upload">
+          <div class="upload-zone" id="zone-contract" ondragover="dzOver(event,'zone-contract')" ondragleave="dzLeave('zone-contract')" ondrop="dzDrop(event,'contract')">
+            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'contract')">
+            <div class="upload-icon-big">📑</div>
+            <h4>Drop Contract file here</h4>
+            <p>Excel or CSV · up to 500K rows · 20 cols</p>
+          </div>
+        </div>
+
+        <!-- Bug 1 fix: loaded label lives outside both panels so it shows regardless of active tab -->
+        <div class="upload-loaded-label" id="loaded-contract" style="display:none;margin-top:10px;">✓ File loaded — map columns below</div>
+        <!-- Bug 2 fix: progress bar lives at card level so parsing progress is always visible -->
+        <div class="progress-wrap" style="display:none;margin-top:8px;" id="prog-contract"><div class="progress-bar" id="pb-contract"></div></div>
+
         <div id="mapper-contract" style="display:none">
           <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;">Map Columns</div>
           <div class="mapper-grid" id="mapper-contract-grid"></div>
@@ -544,7 +673,6 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
               <span>Save to Library</span>
             </button>
           </div>
-          <div class="progress-wrap" style="display:none" id="prog-contract"><div class="progress-bar" id="pb-contract"></div></div>
         </div>
       </div>
     </div>
@@ -573,8 +701,15 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
 
   <!-- SOCO PANEL -->
   <div class="panel" id="panel-soco">
-    <div class="page-title">Run SOCO</div>
-    <div class="page-sub">Upload your PR data. The app will join against your library and generate sourcing events.</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div class="page-title">Run SOCO</div>
+        <div class="page-sub">Upload your PR data. The app will join against your library and generate sourcing events.</div>
+      </div>
+      <button onclick="document.getElementById('dt-modal').style.display='flex'" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap;">
+        🧠 How does SOCO work?
+      </button>
+    </div>
 
     <div id="lib-warning" class="alert alert-warn" style="display:none">
       ⚠️ <span>Library not fully loaded. Go to <strong>Library Setup</strong> to upload Supplier and Contract data first.</span>
@@ -673,9 +808,153 @@ input:checked + .toggle-track:before { transform: translateX(16px); }
         </div>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔍 Supplier Match Strictness</div></div>
+      <div class="card-body">
+        <div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">PR with Nomat — Supplier History Lookup</div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict Porg</strong>PR with Nomat must match supplier history on same Porg</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-porg-coded" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict LOB</strong>PR with Nomat must match supplier history on same LOB</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-lob-coded"><div class="toggle-track"></div></label>
+        </div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict PG</strong>PR with Nomat must match supplier history on same Purchasing Group</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-pg-coded"><div class="toggle-track"></div></label>
+        </div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict Plant</strong>PR with Nomat must match supplier history on same Plant</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-plant-coded"><div class="toggle-track"></div></label>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--ink3);margin:12px 0 8px;text-transform:uppercase;letter-spacing:.05em;">Desc-only PR — Supplier History Lookup (Step 3)</div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict Porg</strong>Desc-only PR must match supplier history on same Porg</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-porg-nomat" checked><div class="toggle-track"></div></label>
+        </div>
+        <div class="rule-item">
+          <div class="rule-text"><strong>Strict LOB</strong>Desc-only PR must match supplier history on same LOB</div>
+          <label class="toggle"><input type="checkbox" id="r-sup-lob-nomat"><div class="toggle-track"></div></label>
+        </div>
+      </div>
+    </div>
   </div>
 
 </div>
+</div>
+
+<!-- DECISION TREE MODAL -->
+<div id="dt-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(820px,95vw);max-height:88vh;overflow-y:auto;padding:28px 32px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,0.18);">
+    <button onclick="document.getElementById('dt-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--ink2);">✕ Close</button>
+    <div style="font-size:17px;font-weight:800;color:var(--ink);margin-bottom:4px;">🧠 SOCO Decision Tree</div>
+    <div style="font-size:12px;color:var(--ink3);margin-bottom:24px;">How each PR is classified and grouped into sourcing events</div>
+
+    <!-- CODED PR -->
+    <div style="font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Branch A — PR with Nomat (has material code)</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;">
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:#6366f1;border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#f5f3ff;border:1px solid #c4b5fd;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:#4f46e5;">1 · Contract Match</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Code</span>
+            <span style="color:#a5b4fc;font-size:11px;align-self:center;">+</span>
+            <span style="background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg</span>
+            <span style="color:#a5b4fc;font-size:11px;align-self:center;">match contract library</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>PR TAG CONTRACT</strong></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:#16a34a;border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#f0fdf4;border:1px solid #86efac;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:#14532d;">2 · Historical PO Available</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Code</span>
+            <span style="color:#15803d;font-size:11px;align-self:center;">match supplier history ·</span>
+            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg</span>
+            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">LOB</span>
+            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">PG</span>
+            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Plant</span>
+            <span style="color:#15803d;font-size:11px;align-self:center;">per rules config</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + Supplier</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:var(--ink3);border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ink2);">3 · No Supplier Found</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:var(--border);border:1px solid var(--border2);color:var(--ink3);font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">No history match</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + <em>"—"</em></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESC-ONLY PR -->
+    <div style="font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Branch B — PR No Nomat (Desc Only)</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:#16a34a;border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#dcfce7;border:1px solid #86efac;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:#15803d;">Step 1 · Exact Contract Match</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#bbf7d0;border:1px solid #4ade80;color:#166534;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc exact</span>
+            <span style="background:#bbf7d0;border:1px solid #4ade80;color:#166534;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg strict</span>
+            <span style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Group opt</span>
+            <span style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">UoM opt</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>✅ Contract Recommended</strong> · cheapest first if multiple · buyer confirms</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:#ca8a04;border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#fefce8;border:1px solid #fde047;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:#a16207;">Step 2 · Similar Contract Match</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc wordMatch ≥75%</span>
+            <span style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg strict</span>
+            <span style="background:#fefce8;border:1px solid #fde047;color:#a16207;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Group opt</span>
+            <span style="background:#fefce8;border:1px solid #fde047;color:#a16207;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">UoM opt</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>⚠ Possible Contract</strong> · all matches shown · cheapest ⭐ first</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:#7c3aed;border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#f5f3ff;border:1px solid #c4b5fd;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:#6d28d9;">Step 3 · Historical PO Available by Description</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc wordMatch ≥75%</span>
+            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg per rules</span>
+            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">LOB per rules</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>🔗 Prev Supplier</strong> · PRs with same matched supplier → one event · shows last price</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:stretch;gap:0;">
+        <div style="width:4px;background:var(--gold);border-radius:4px;flex-shrink:0;"></div>
+        <div style="flex:1;background:#fdf8e8;border:1px solid rgba(184,134,11,.25);border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);">Step 4 · No Match</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+            <span style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">No contract or supplier history found</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + Mat Group</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- wordMatch note -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:11px;color:var(--ink3);line-height:1.7;">
+      <strong style="color:var(--ink2);">wordMatch definition</strong> — tokenise both descriptions (split on spaces/punctuation, min 2 chars), strip trailing <em>S</em> from words ≥4 chars (CLIPS→CLIP), check ≥75% of shorter description's words appear in longer. Requires ≥2 meaningful words on both sides.<br>
+      <strong style="color:var(--ink2);">optMatch</strong> — condition only enforced when <em>both</em> sides have a non-empty value.
+    </div>
+  </div>
 </div>
 
 <!-- TOAST -->
@@ -747,6 +1026,17 @@ async function dbWriteChunked(store, records) {
 // Convenience: put a small array (replaces store)
 async function dbPut(store, records) { return dbWriteChunked(store, records); }
 
+// Put a single record WITHOUT clearing the store — used for meta updates
+// so saving supplier meta never wipes contract meta and vice versa
+async function dbPutOne(store, record) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(record);
+    tx.oncomplete = res;
+    tx.onerror    = rej;
+  });
+}
+
 async function dbGetAll(store) {
   return new Promise((res, rej) => {
     const tx  = db.transaction(store, 'readonly');
@@ -782,6 +1072,85 @@ function nav(page) {
   document.getElementById('panel-' + page).classList.add('active');
   document.getElementById('nav-'   + page).classList.add('active');
   if (page === 'soco') checkLibWarning();
+}
+
+// =====================================================================
+// SOURCE TAB SWITCHER
+// =====================================================================
+function switchSourceTab(type, mode) {
+  ['folder','upload'].forEach(m => {
+    document.getElementById('tab-'  + type + '-' + m).classList.toggle('active', m === mode);
+    document.getElementById('src-'  + type + '-' + m).classList.toggle('active', m === mode);
+  });
+}
+
+// =====================================================================
+// FOLDER PICKER — File System Access API
+// =====================================================================
+const FolderState = { handles: {}, files: {} };
+
+async function browseFolder(type) {
+  if (!window.showDirectoryPicker) {
+    toast('⚠ Your browser does not support folder access. Use Chrome or Edge, or switch to Upload File.', 'error');
+    return;
+  }
+  try {
+    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+    FolderState.handles[type] = dirHandle;
+
+    // Show folder name in path input
+    const pathEl = document.getElementById('path-' + type);
+    pathEl.value = dirHandle.name + '  (scanning…)';
+
+    // Scan entries for xlsx/xls/csv files
+    const found = [];
+    for await (const [name, handle] of dirHandle.entries()) {
+      if (handle.kind === 'file' && /\.(xlsx|xls|csv)$/i.test(name)) {
+        found.push({ name, handle });
+      }
+    }
+    found.sort((a, b) => a.name.localeCompare(b.name));
+    FolderState.files[type] = found;
+
+    pathEl.value = dirHandle.name;
+
+    // Populate dropdown
+    const sel = document.getElementById('folder-file-' + type);
+    sel.innerHTML = '<option value="">— select a file —</option>' +
+      found.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
+
+    const wrap  = document.getElementById('folder-file-wrap-' + type);
+    const found_lbl = document.getElementById('folder-files-found-' + type);
+    wrap.style.display = 'block';
+    found_lbl.textContent = found.length
+      ? `${found.length} Excel/CSV file${found.length > 1 ? 's' : ''} found`
+      : '⚠ No Excel or CSV files found in this folder.';
+
+    toast(`✓ Folder opened: ${found.length} file${found.length !== 1 ? 's' : ''} found`, 'success');
+  } catch (err) {
+    if (err.name !== 'AbortError') toast('Folder error: ' + err.message, 'error');
+  }
+}
+
+async function onFolderFileChange(type) {
+  const sel = document.getElementById('folder-file-' + type);
+  const idx = sel.value;
+  if (idx === '') return;
+
+  const entry = FolderState.files[type][parseInt(idx)];
+  if (!entry) return;
+
+  try {
+    const file = await entry.handle.getFile();
+    // Update path display to include filename
+    const pathEl = document.getElementById('path-' + type);
+    const dirName = FolderState.handles[type] ? FolderState.handles[type].name : '';
+    pathEl.value = dirName ? dirName + ' / ' + file.name : file.name;
+
+    parseXLSX(file, type);
+  } catch (err) {
+    toast('Could not read file: ' + err.message, 'error');
+  }
 }
 
 // =====================================================================
@@ -842,7 +1211,9 @@ function parseXLSX(file, type) {
       if (pb) { pb.style.width = '100%'; setTimeout(() => { if(progWrap) progWrap.style.display='none'; }, 600); }
 
       document.getElementById('loaded-' + type).style.display = 'inline-flex';
-      document.getElementById('zone-'   + type).classList.add('loaded');
+      // Mark upload zone too if in upload tab
+      const zone = document.getElementById('zone-' + type);
+      if (zone) zone.classList.add('loaded');
 
       const rowLabel = finalRows.length.toLocaleString() + ' rows · ' + headers.length + ' cols';
       if (countEl) countEl.textContent = rowLabel;
@@ -850,14 +1221,14 @@ function parseXLSX(file, type) {
       // Build mapper
       if (type === 'pr') {
         buildMapper('pr',
-          ['req','porg','pg','lob','matCode','matGroup','item','value','sapPR'],
-          ['Req #','Porg*','Purchasing Group*','LOB','Material Code','Material Group','Item Description','Value','SAP PR #']
+          ['req','porg','pg','lob','matCode','matGroup','uom','plant','item','value','sapPR'],
+          ['Req #','Porg*','Purchasing Group*','LOB','Material Code','Material Group','UoM','Plant','Item Description','Value','SAP PR #']
         );
         document.getElementById('btn-run').disabled = false;
       } else if (type === 'supplier') {
-        buildMapper('supplier', ['matCode','porg','supplierName'], ['Material Code*','Porg*','Supplier Name*']);
+        buildMapper('supplier', ['matCode','porg','pg','plant','lob','supplierName','itemDesc','matGroup','uom','lastPrice'], ['Material Code*','Porg*','Purchasing Group','Plant','LOB','Supplier Name*','Item Description','Material Group','UoM','Last Price']);
       } else {
-        buildMapper('contract', ['matCode','porg','contractNo','contractSupplier'], ['Material Code*','Porg (Contract Purchase Organization)*','Contract Number*','Contract Supplier']);
+        buildMapper('contract', ['matCode','porg','contractNo','contractSupplier','itemDesc','matGroup','uom','unitPrice'], ['Material Code*','Porg (Contract Purchase Organization)*','Contract Number*','Contract Supplier','Item Description','Material Group','UoM','Unit Price (Contract)']);
       }
 
       document.getElementById('mapper-' + type).style.display = 'block';
@@ -904,7 +1275,15 @@ function autoDetect(headers, field) {
     sapPR:            /sap.*pr|initial.*pr/i,
     supplierName:     /supplier.*name|vendor.*name|name/i,
     contractNo:       /contract.*no|no.*contract|contract.*num|contract.*id/i,
-    contractSupplier: /contract.*sup|sup.*contract/i
+    contractSupplier: /contract.*sup|sup.*contract/i,
+    itemDesc:         /item.*desc|description|material.*desc|short.*text/i,
+    matGroup:         /mat.*group|material.*group|matkl|commodity/i,
+    uom:              /uom|unit.*meas|base.*unit|uom/i,
+    pg:               /purch.*grp|purchasing.*group|^pg$|purch.*group/i,
+    plant:            /^plant$|plant.*code|werks/i,
+    unitPrice:        /contract.*price|unit.*price|net.*price|price.*unit|price/i,
+    lastPrice:        /last.*price|prev.*price|po.*price|order.*price|net.*order.*price/i,
+    lob:              /^lob$|line.*of.*bus|business.*unit/i
   };
   const pat = patterns[field];
   if (!pat) return headers[0];
@@ -942,20 +1321,36 @@ async function saveLibrary(type) {
     const records = [];
     for (let i = 0; i < rows.length; i++) {
       const row     = rows[i];
-      const matCode = norm(row[mapping.matCode]);
+      const matCode = norm(row[mapping.matCode] || '');
       const porg    = norm(row[mapping.porg] || '');
-      if (!matCode) continue;
 
-      // Composite key: matCode||porg so same material under different Porgs are distinct
-      const id = `${matCode}||${porg}`;
+      // For contract, skip rows with no material code (contract always needs a mat code to match)
+      // For supplier, keep all rows — desc-only rows are needed for no-nomat PR matching
+      if (type === 'contract' && !matCode) continue;
+
+      // Composite key: use matCode if present, else fall back to row index so desc-only rows get a unique id
+      const id = matCode ? `${matCode}||${porg}` : `NOMAT||${i}||${porg}`;
 
       if (type === 'supplier') {
-        records.push({ id, matCode, porg, supplierName: norm(row[mapping.supplierName] || '') });
+        records.push({ id, matCode, porg,
+          pg:           norm(row[mapping.pg]          || ''),
+          plant:        norm(row[mapping.plant]        || ''),
+          lob:          norm(row[mapping.lob]          || ''),
+          supplierName: norm(row[mapping.supplierName] || ''),
+          itemDesc:     (row[mapping.itemDesc]     || '').toString().trim(),
+          matGroup:     norm(row[mapping.matGroup]  || ''),
+          uom:          norm(row[mapping.uom]       || ''),
+          lastPrice:    parseFloat(row[mapping.lastPrice]) || null
+        });
       } else {
         records.push({
           id, matCode, porg,
           contractNo:       (row[mapping.contractNo]       || '').toString(),
-          contractSupplier: norm(row[mapping.contractSupplier] || '')
+          contractSupplier: norm(row[mapping.contractSupplier] || ''),
+          itemDesc:         (row[mapping.itemDesc]  || '').toString().trim(),
+          matGroup:         norm(row[mapping.matGroup] || ''),
+          uom:              norm(row[mapping.uom]      || ''),
+          unitPrice:        parseFloat(row[mapping.unitPrice]) || null
         });
       }
 
@@ -987,9 +1382,9 @@ async function saveLibrary(type) {
       await sleep(0);
     }
 
-    // Save meta
+    // Save meta — dbPutOne to avoid clearing the other library's meta entry
     const meta = { key: type, count: rows.length, updated: new Date().toLocaleString() };
-    await dbPut('meta', [meta]);
+    await dbPutOne('meta', meta);
     S.libMeta[type] = meta;
 
     pb.style.width = '100%';
@@ -1031,8 +1426,8 @@ async function importLibrary(input) {
       await dbPut('contract', data.contract);
 
       if (data.meta) {
-        if (data.meta.supplier) await dbPut('meta', [{ key: 'supplier', ...data.meta.supplier }]);
-        if (data.meta.contract) await dbPut('meta', [{ key: 'contract', ...data.meta.contract }]);
+        if (data.meta.supplier) await dbPutOne('meta', { key: 'supplier', ...data.meta.supplier });
+        if (data.meta.contract) await dbPutOne('meta', { key: 'contract', ...data.meta.contract });
         S.libMeta = data.meta || {};
       }
 
@@ -1073,23 +1468,29 @@ async function runSOCO() {
     const supplierRecords = await dbGetAll('supplier');
     const contractRecords = await dbGetAll('contract');
 
-    // Build lookup maps keyed by composite "matCode||porg"
-    // → ensures Porg must match for both contract and supplier lookups
-    const supplierMap = {};
-    supplierRecords.forEach(r => { supplierMap[`${r.matCode}||${r.porg}`] = r.supplierName; });
-
+    // Build contract lookup map keyed by "matCode||porg"
     const contractMap = {};
     contractRecords.forEach(r => { contractMap[`${r.matCode}||${r.porg}`] = { contractNo: r.contractNo, contractSupplier: r.contractSupplier }; });
 
-    const anyContractsExist = contractRecords.length > 0;
+    // No-nomat lists: only records that have itemDesc populated
+    const noMatContractList = contractRecords.filter(r => r.itemDesc && r.itemDesc.trim());
+    const noMatSupplierList = supplierRecords.filter(r => r.itemDesc && r.itemDesc.trim());
 
     const pm = getMapping('pr');
     const rules = {
-      lob:      document.getElementById('r-lob').checked,
-      handler:  document.getElementById('r-handler').checked,
-      buyerGrp: document.getElementById('r-buyergrp').checked,
-      supplier: document.getElementById('r-supplier').checked,
-      contract: document.getElementById('r-contract').checked,
+      lob:           document.getElementById('r-lob').checked,
+      handler:       document.getElementById('r-handler').checked,
+      buyerGrp:      document.getElementById('r-buyergrp').checked,
+      supplier:      document.getElementById('r-supplier').checked,
+      contract:      document.getElementById('r-contract').checked,
+      // Supplier match strictness — coded PR
+      supPorgCoded:  document.getElementById('r-sup-porg-coded').checked,
+      supLobCoded:   document.getElementById('r-sup-lob-coded').checked,
+      supPgCoded:    document.getElementById('r-sup-pg-coded').checked,
+      supPlantCoded: document.getElementById('r-sup-plant-coded').checked,
+      // Supplier match strictness — desc-only PR
+      supPorgNomat:  document.getElementById('r-sup-porg-nomat').checked,
+      supLobNomat:   document.getElementById('r-sup-lob-nomat').checked,
     };
 
     const eventMap    = {};
@@ -1103,23 +1504,27 @@ async function runSOCO() {
       const porg    = norm(row[pm.porg]    || '');
       const lob     = rules.lob ? norm(row[pm.lob] || '') : 'ALL';
       const matGrp  = norm(row[pm.matGroup]|| '');
+      const plant   = norm(row[pm.plant]   || '');
       const item    = (row[pm.item]  || '').toString().trim();
       const value   = row[pm.value]  || '';
       const sapPR   = (row[pm.sapPR] || '').toString().trim();
 
-      // Derived fields — renamed to Function and Category
+      // Derived fields
       const func     = rules.handler  ? getFunction(pg) : 'ALL';
       const category = rules.buyerGrp ? getCategory(pg) : 'ALL';
 
-      // Composite lookup key for this PR
-      const lookupKey = `${matCode}||${porg}`;
+      // Optional field match — only enforce when BOTH sides are non-empty
+      const optMatch = (a, b) => !a || !b || a === b;
+
+      // UoM from PR
+      const uom = norm(row[pm.uom] || '');
 
       // ─────────────────────────────────────────────────────────
       // BRANCH A: Coded PR (has material code)
       // ─────────────────────────────────────────────────────────
       if (matCode) {
         // 1. Contract check: matCode AND Porg must both match
-        const contractInfo = rules.contract ? contractMap[lookupKey] : null;
+        const contractInfo = rules.contract ? contractMap[`${matCode}||${porg}`] : null;
         if (contractInfo) {
           S.contractPRs.push({
             req, pg, porg, lob, matCode, matGrp, item, value, sapPR,
@@ -1128,8 +1533,15 @@ async function runSOCO() {
           return;
         }
 
-        // 2. Supplier lookup: matCode AND Porg must both match
-        const prevSup = rules.supplier ? (supplierMap[lookupKey] || 'NO_PREV') : 'ALL';
+        // 2. Supplier lookup: matCode + Porg strict; PG + Plant optional (only enforce if both sides have value)
+        const supRecord = rules.supplier ? supplierRecords.find(s =>
+          s.matCode === matCode &&
+          (!rules.supPorgCoded  || s.porg  === porg)  &&
+          (!rules.supLobCoded   || optMatch(norm(s.lob),   lob))  &&
+          (!rules.supPgCoded    || optMatch(norm(s.pg),    pg))   &&
+          (!rules.supPlantCoded || optMatch(norm(s.plant), plant))
+        ) : null;
+        const prevSup = supRecord ? supRecord.supplierName : 'NO_PREV';
 
         // Key prefix 'C' ensures coded PRs never mix with desc-only PRs
         const key = `C||${lob}||${porg}||${pg}||${category}||${func}||${prevSup}`;
@@ -1137,39 +1549,161 @@ async function runSOCO() {
         if (!eventMap[key]) {
           eventMap[key] = {
             lob, porg, pgFull: pg, category, func,
-            prevSupplier: prevSup === 'NO_PREV' ? 'No Previous Supplier' : prevSup,
+            noCodeType: null,
+            prevSupplier: prevSup === 'NO_PREV' ? '-' : prevSup,
             groupBy: 'supplier',
             matGrpLabel: '',
             hasPossibleContract: false,
+            recommendedContracts: [],
             prs: []
           };
         }
-        eventMap[key].prs.push({ req, pg, porg, lob, matCode, matGrp, item, value, sapPR, prType: 'coded', flagged: false });
+        eventMap[key].prs.push({ req, pg, porg, lob, matCode, matGrp, uom, plant, item, value, sapPR, prType: 'coded', noCodeType: null, suggestedContracts: [], flagged: false });
 
       // ─────────────────────────────────────────────────────────
-      // BRANCH B: Desc-only PR (no material code)
+      // BRANCH B: Desc-only PR (no material code) — 4-step logic
       // ─────────────────────────────────────────────────────────
       } else {
-        // Cannot do exact contract match — flag if any contracts exist in library
-        const possibleContract = rules.contract && anyContractsExist && matGrp !== '';
+        const prDesc    = norm(item);
+        const prPorg    = porg;
+        const prMatGrp  = matGrp;
+        const prUom     = uom;
+        const prPG      = pg;
 
-        // Key prefix 'N' ensures desc-only PRs never mix with coded PRs
-        const key = `N||${lob}||${porg}||${pg}||${category}||${func}||${matGrp || 'UNKNOWN'}`;
+        // Word-overlap match:
+        // Tokenise both descriptions, check ≥80% of the SHORTER description's
+        // meaningful words appear in the longer one.
+        // Handles suffixes like "- HR", "- MR", typos, extra words.
+        // Requires ≥2 meaningful words on both sides to avoid false positives.
+        const wordMatch = (a, b) => {
+          const stem = w => w.length >= 4 ? w.replace(/S$/, '') : w;
+          const tokens = s => s.split(/[\s\-,./()]+/).filter(w => w.length >= 2).map(stem);
+          const wA = tokens(a), wB = tokens(b);
+          if (wA.length < 2 || wB.length < 2) return false;
+          const [shorter, longer] = wA.length <= wB.length ? [wA, wB] : [wB, wA];
+          const longerSet = new Set(longer);
+          const hits = shorter.filter(w => longerSet.has(w)).length;
+          return hits / shorter.length >= 0.75;
+        };
 
-        if (!eventMap[key]) {
-          eventMap[key] = {
+        // Sort contracts cheapest first; nulls go last
+        const sortByPrice = arr => [...arr].sort((a, b) => {
+          if (a.unitPrice == null && b.unitPrice == null) return 0;
+          if (a.unitPrice == null) return 1;
+          if (b.unitPrice == null) return -1;
+          return a.unitPrice - b.unitPrice;
+        });
+
+        let noCodeType, groupKey, recommendedContracts = [], suggestedContracts = [], matchedSupplier = null, matchedSupplierPrice = null;
+
+        // ── STEP 1: Exact contract match
+        const exactMatches = rules.contract ? noMatContractList.filter(c =>
+          norm(c.itemDesc) === prDesc &&
+          norm(c.porg)     === prPorg &&
+          optMatch(norm(c.matGroup), prMatGrp) &&
+          optMatch(norm(c.uom),      prUom)
+        ) : [];
+
+        if (exactMatches.length) {
+          const sorted = sortByPrice(exactMatches);
+          noCodeType = exactMatches.length > 1 ? 'multiExactContract' : 'exactContract';
+          recommendedContracts = sorted.map(c => ({
+            contractNo: c.contractNo,
+            contractSupplier: c.contractSupplier,
+            unitPrice: c.unitPrice
+          }));
+          const contractKey = sorted.map(c => norm(c.contractNo)).sort().join('|');
+          groupKey = `NEC||${lob}||${porg}||${pg}||${category}||${func}||${contractKey}`;
+
+        // ── STEP 2: Similar contract match
+        } else {
+          const similarMatches = rules.contract ? noMatContractList.filter(c =>
+            wordMatch(prDesc, norm(c.itemDesc)) &&
+            norm(c.porg)     === prPorg &&
+            optMatch(norm(c.matGroup), prMatGrp) &&
+            optMatch(norm(c.uom),      prUom)
+          ) : [];
+
+          if (similarMatches.length) {
+            const sorted = sortByPrice(similarMatches);
+            noCodeType = similarMatches.length > 1 ? 'multiPossibleContract' : 'possibleContract';
+            suggestedContracts = sorted.map(c => ({
+              contractNo: c.contractNo,
+              contractSupplier: c.contractSupplier,
+              unitPrice: c.unitPrice
+            }));
+            groupKey = `NSC||${lob}||${porg}||${pg}||${category}||${func}||${prMatGrp || 'UNKNOWN'}`;
+
+          // ── STEP 3: Similar supplier match (contains desc, optional matGrp/uom, strict porg+pg)
+          } else {
+            const supMatch = rules.supplier
+              ? noMatSupplierList.find(s =>
+                  wordMatch(prDesc, norm(s.itemDesc)) &&
+                  (!rules.supPorgNomat || s.porg === prPorg) &&
+                  (!rules.supLobNomat  || optMatch(norm(s.lob), lob))
+                )
+              : null;
+
+            if (supMatch) {
+              noCodeType          = 'prevSupplier';
+              matchedSupplier     = supMatch.supplierName;
+              matchedSupplierPrice = supMatch.lastPrice || null;
+              groupKey = `NPS||${lob}||${porg}||${pg}||${category}||${func}||${norm(matchedSupplier)}`;
+
+            // ── STEP 4: No match — group by mat group
+            } else {
+              noCodeType = 'noMatch';
+              groupKey = `NNM||${lob}||${porg}||${pg}||${category}||${func}||${prMatGrp || 'UNKNOWN'}`;
+
+              // Only debug the first occurrence of each unique desc to avoid spam
+              if (!window._socoDebug) window._socoDebug = new Set();
+              if (!window._socoDebug.has(prDesc)) {
+                window._socoDebug.add(prDesc);
+                console.log(`[DBG] "${item}" | prPorg:${prPorg} prPG:${prPG} prMatGrp:${prMatGrp} prUom:${prUom} | listSize:${noMatSupplierList.length}`);
+                // Find first record where wordMatch passes
+                const wmHit = noMatSupplierList.find(s => wordMatch(prDesc, norm(s.itemDesc)));
+                if (wmHit) {
+                  console.log(`  wordMatch HIT: desc:"${wmHit.itemDesc}" sup:"${wmHit.supplierName}" porg:${norm(wmHit.porg)} pg:${norm(wmHit.pg)} | porgOK:${optMatch(norm(wmHit.porg),prPorg)} pgOK:${optMatch(norm(wmHit.pg),prPG)} mgOK:${optMatch(norm(wmHit.matGroup),prMatGrp)} uomOK:${optMatch(norm(wmHit.uom),prUom)}`);
+                } else {
+                  console.log(`  NO wordMatch found in entire list of ${noMatSupplierList.length} records`);
+                  // Show first 3 records whose desc contains any word from prDesc
+                  const prWords = prDesc.split(/\s+/).filter(w => w.length >= 4);
+                  const partials = noMatSupplierList.filter(s => prWords.some(w => norm(s.itemDesc).includes(w))).slice(0,3);
+                  partials.forEach((s,i) => console.log(`  partial[${i}] desc:"${s.itemDesc}" sup:"${s.supplierName}"`));
+                  if (!partials.length) console.log(`  No partial keyword matches either — itemDesc may not be populated in supplier library`);
+                }
+              }
+            }
+          }
+        }
+
+        if (!eventMap[groupKey]) {
+          eventMap[groupKey] = {
             lob, porg, pgFull: pg, category, func,
-            prevSupplier: '—',
-            groupBy: 'matGroup',
-            matGrpLabel: matGrp || 'Unknown Group',
-            hasPossibleContract: false,
+            noCodeType,
+            prevSupplier:        noCodeType === 'prevSupplier' ? matchedSupplier : '—',
+            prevSupplierPrice:   noCodeType === 'prevSupplier' ? matchedSupplierPrice : null,
+            groupBy:             noCodeType === 'prevSupplier' ? 'supplier' : noCodeType === 'exactContract' || noCodeType === 'multiExactContract' ? 'contract' : 'matGroup',
+            matGrpLabel:         prMatGrp || 'Unknown',
+            hasPossibleContract: noCodeType === 'possibleContract' || noCodeType === 'multiPossibleContract',
+            recommendedContracts: (noCodeType === 'exactContract' || noCodeType === 'multiExactContract') ? recommendedContracts : [],
             prs: []
           };
         }
+        // Merge recommended contracts if additional PRs bring new ones
+        if (noCodeType === 'exactContract') {
+          recommendedContracts.forEach(rc => {
+            if (!eventMap[groupKey].recommendedContracts.find(x => x.contractNo === rc.contractNo))
+              eventMap[groupKey].recommendedContracts.push(rc);
+          });
+        }
 
-        if (possibleContract) eventMap[key].hasPossibleContract = true;
-
-        eventMap[key].prs.push({ req, pg, porg, lob, matCode: '—', matGrp, item, value, sapPR, prType: 'nocode', flagged: possibleContract });
+        eventMap[groupKey].prs.push({
+          req, pg, porg, lob, matCode: '—', matGrp, uom: prUom, item, value, sapPR,
+          prType: 'nocode', noCodeType,
+          suggestedContracts,
+          flagged: noCodeType === 'exactContract' || noCodeType === 'possibleContract'
+        });
       }
     });
 
@@ -1193,11 +1727,14 @@ async function runSOCO() {
     document.getElementById('results-area').style.display = 'block';
     document.getElementById('results-area').scrollIntoView({ behavior: 'smooth' });
 
-    const noCodeCount  = S.events.filter(e => e.groupBy === 'matGroup').length;
-    const flaggedCount = S.events.filter(e => e.hasPossibleContract).length;
+    const noCodeCount      = S.events.filter(e => e.noCodeType !== null).length;
+    const exactContrCount  = S.events.filter(e => e.noCodeType === 'exactContract').length;
+    const possContrCount   = S.events.filter(e => e.noCodeType === 'possibleContract').length;
+    const prevSupNoMat     = S.events.filter(e => e.noCodeType === 'prevSupplier').length;
     let msg = `✓ ${S.events.length} sourcing events generated`;
-    if (noCodeCount)  msg += ` · ${noCodeCount} by mat. group`;
-    if (flaggedCount) msg += ` · ⚠ ${flaggedCount} possible contracts`;
+    if (exactContrCount)  msg += ` · ✅ ${exactContrCount} contract recommended`;
+    if (possContrCount)   msg += ` · ⚠ ${possContrCount} possible contracts`;
+    if (prevSupNoMat)     msg += ` · 🔗 ${prevSupNoMat} prev supplier (desc-match)`;
     toast(msg, 'success');
 
   } catch (err) {
@@ -1230,40 +1767,118 @@ function getCategory(pg) {
 function renderResults() {
   const { events, contractPRs } = S;
   const totalPRs    = events.reduce((s, e) => s + e.prs.length, 0);
-  const noCodeEvts  = events.filter(e => e.groupBy === 'matGroup').length;
-  const flaggedEvts = events.filter(e => e.hasPossibleContract).length;
+  const noCodeEvts       = events.filter(e => e.noCodeType !== null).length;
+  const exactContrEvts   = events.filter(e => e.noCodeType === 'exactContract' || e.noCodeType === 'multiExactContract').length;
+  const possContrEvts    = events.filter(e => e.noCodeType === 'possibleContract' || e.noCodeType === 'multiPossibleContract').length;
+  const prevSupNoMatEvts = events.filter(e => e.noCodeType === 'prevSupplier').length;
 
   // Stats
   document.getElementById('stats-row').innerHTML = `
     <div class="stat-box"><div class="n">${events.length}</div><div class="l">Sourcing Events</div></div>
     <div class="stat-box"><div class="n">${totalPRs}</div><div class="l">PRs in Events</div></div>
     <div class="stat-box"><div class="n">${contractPRs.length}</div><div class="l">Tagged to Contract</div></div>
-    <div class="stat-box"><div class="n">${noCodeEvts}</div><div class="l">By Mat. Group</div></div>
-    <div class="stat-box"><div class="n" style="color:var(--gold)">${flaggedEvts}</div><div class="l">⚠ Possible Contract</div></div>
+    <div class="stat-box"><div class="n" style="color:var(--purple)">${prevSupNoMatEvts}</div><div class="l">Prev Supplier (Desc)</div></div>
   `;
 
   // Events
   const list = document.getElementById('event-list');
   list.innerHTML = events.map((ev, i) => {
-    const isNoCode  = ev.groupBy === 'matGroup';
-    const isFlagged = ev.hasPossibleContract;
+    const isNoCode  = ev.noCodeType !== null;
+    const nct       = ev.noCodeType;
 
-    const groupLabel = isNoCode
-      ? `<span class="tag" style="background:#fdf8e8;border:1px solid rgba(184,134,11,0.25);color:var(--gold);font-size:10px;font-weight:700;">MAT.GRP: ${ev.matGrpLabel}</span>`
-      : (ev.prevSupplier !== 'No Previous Supplier'
-          ? `<span class="tag tag-supplier">${ev.prevSupplier}</span>`
-          : `<span class="tag tag-new">New Market</span>`);
+    // Format price helper
+    const fmtPrice = p => p != null ? `@ ${p.toLocaleString()}` : '';
 
-    const flagBadge = isFlagged
-      ? `<span class="tag" style="background:#fff8e6;border:1px solid #e8c547;color:#7a5c00;font-size:10px;font-weight:700;">⚠ Possible Contract</span>`
-      : '';
+    // Group label tag
+    let groupLabel;
+    if (!isNoCode) {
+      groupLabel = ev.prevSupplier !== '-'
+        ? `<span class="tag tag-supplier">${ev.prevSupplier}</span>`
+        : `<span class="tag tag-new">New Market</span>`;
+    } else if (nct === 'exactContract') {
+      groupLabel = `<span class="tag" style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;">✅ Contract Recommended</span>`;
+    } else if (nct === 'multiExactContract') {
+      groupLabel = `<span class="tag" style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;">✅ Multiple Contracts — Cheapest First</span>`;
+    } else if (nct === 'possibleContract') {
+      groupLabel = `<span class="tag" style="background:#fff8e6;border:1px solid #e8c547;color:#7a5c00;font-size:10px;font-weight:700;">⚠ Possible Contract</span>`;
+    } else if (nct === 'multiPossibleContract') {
+      groupLabel = `<span class="tag" style="background:#fff8e6;border:1px solid #e8c547;color:#7a5c00;font-size:10px;font-weight:700;">⚠ Multiple Possible Contracts — Cheapest First</span>`;
+    } else if (nct === 'prevSupplier') {
+      groupLabel = `<span class="tag" style="background:#f3e8ff;border:1px solid #c084fc;color:#7e22ce;font-size:10px;font-weight:700;">🔗 ${ev.prevSupplier}</span>`;
+    } else {
+      groupLabel = `<span class="tag" style="background:#fdf8e8;border:1px solid rgba(184,134,11,0.25);color:var(--gold);font-size:10px;font-weight:700;">MAT.GRP: ${ev.matGrpLabel}</span>`;
+    }
 
     const prTypeTag = isNoCode
       ? `<span class="tag" style="background:#f0f4ff;border:1px solid #b8c8f0;color:#2a4080;font-size:10px;font-weight:600;">Desc-only</span>`
       : '';
 
+    // Banner
+    let detailBanner = '';
+    if (nct === 'exactContract' || nct === 'multiExactContract') {
+      const isMulti = nct === 'multiExactContract';
+      const cList = ev.recommendedContracts.map((c, i) =>
+        `<span style="display:inline-flex;align-items:center;gap:4px;background:${i===0?'#bbf7d0':'#f0fdf4'};border:1px solid #86efac;border-radius:4px;padding:2px 8px;margin:2px;font-size:11px;">
+          ${i===0?'⭐':''}  <strong>${c.contractNo}</strong> · ${c.contractSupplier} ${fmtPrice(c.unitPrice)}
+        </span>`).join('');
+      detailBanner = `<div style="background:#dcfce7;border-bottom:1px solid #86efac;padding:10px 16px;font-size:12px;color:#15803d;">
+        ✅ <strong>${isMulti ? '⚠ Multiple Contracts Found — sorted cheapest first:' : 'Recommended Contract:'}</strong><br>
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:2px;">${cList}</div>
+        <div style="margin-top:6px;font-size:11px;opacity:0.8;">Buyer to confirm before sourcing${isMulti ? ' · ⭐ = cheapest option' : ''}.</div>
+      </div>`;
+    } else if (nct === 'possibleContract' || nct === 'multiPossibleContract') {
+      const isMulti = nct === 'multiPossibleContract';
+      detailBanner = `<div style="background:#fff8e6;border-bottom:1px solid #e8c547;padding:10px 16px;font-size:12px;color:#7a5c00;">
+        ⚠ <strong>${isMulti ? 'Multiple Possible Contracts — sorted cheapest first' : 'Possible Contract Available'}</strong> — Similar contracts found (see per-PR suggestions below). Review manually before sourcing.
+      </div>`;
+    } else if (nct === 'prevSupplier') {
+      const priceStr = ev.prevSupplierPrice != null
+        ? ` &nbsp;·&nbsp; <strong>Last Price: ${ev.prevSupplierPrice.toLocaleString()}</strong>`
+        : '';
+      detailBanner = `<div style="background:#f3e8ff;border-bottom:1px solid #c084fc;padding:10px 16px;font-size:12px;color:#7e22ce;">
+        🔗 <strong>Previous Supplier Match (Desc):</strong> &nbsp;${ev.prevSupplier}${priceStr} &nbsp;— Grouped from supplier history by description similarity.
+      </div>`;
+    }
+
+    // PR table — no-nomat needs a "Suggestions" column
+    const needsSuggestCol = nct === 'possibleContract' || nct === 'multiPossibleContract';
+    const cardBorderStyle = (nct === 'exactContract' || nct === 'multiExactContract') ? 'border-color:#86efac;'
+      : (nct === 'possibleContract' || nct === 'multiPossibleContract') ? 'border-color:#e8c547;'
+      : nct === 'prevSupplier' ? 'border-color:#c084fc;'
+      : '';
+
+    const tableHead = `<thead><tr>
+      <th>Req #</th><th>Porg</th>
+      <th>${isNoCode ? 'Mat. Group' : 'Mat. Code'}</th>
+      <th>Item Description</th>
+      <th>${isNoCode ? 'UoM' : 'Mat. Group'}</th>
+      <th>Value</th><th>SAP PR #</th>
+      ${needsSuggestCol ? '<th>Suggested Contracts</th>' : ''}
+    </tr></thead>`;
+
+    const tableBody = ev.prs.map(pr => {
+      const suggCell = needsSuggestCol
+        ? `<td style="font-size:11px;color:#7a5c00;">${
+            pr.suggestedContracts && pr.suggestedContracts.length
+              ? pr.suggestedContracts.map((c, i) => `<span style="display:inline-block;background:${i===0?'#fff3cd':'#fffbeb'};border:1px solid #e8c547;border-radius:3px;padding:1px 6px;margin:1px;white-space:nowrap;">${i===0&&pr.suggestedContracts.length>1?'⭐ ':''}${c.contractNo} · ${c.contractSupplier}${c.unitPrice!=null?' @ '+c.unitPrice.toLocaleString():''}</span>`).join(' ')
+              : '<span style="color:var(--ink3)">—</span>'
+          }</td>`
+        : '';
+      return `<tr${pr.flagged ? ' style="background:#fffbeb;"' : ''}>
+        <td class="mono" style="color:var(--accent);font-weight:600">${pr.req}</td>
+        <td class="mono" style="color:var(--ink2)">${pr.porg}</td>
+        <td class="mono" style="color:${isNoCode?'var(--gold)':'var(--ink2)'}">${isNoCode ? pr.matGrp : pr.matCode}</td>
+        <td>${pr.item}</td>
+        <td class="mono" style="color:var(--ink3)">${isNoCode ? (pr.uom || '—') : pr.matGrp}</td>
+        <td>${pr.value}</td>
+        <td class="mono" style="color:var(--ink3)">${pr.sapPR}</td>
+        ${suggCell}
+      </tr>`;
+    }).join('');
+
+
     return `
-    <div class="event-card${isFlagged ? ' flagged-event' : ''}" id="ec-${i}" style="${isFlagged ? 'border-color:#e8c547;' : ''}">
+    <div class="event-card" id="ec-${i}" style="${cardBorderStyle}">
       <div class="event-row" onclick="toggleEvent(${i})">
         <div class="event-id">${ev.id}</div>
         <div class="event-tags">
@@ -1274,39 +1889,15 @@ function renderResults() {
           <span class="tag" style="background:var(--surface2);border:1px solid var(--border2);color:var(--ink3);font-size:10px;font-weight:600;">Cat: ${ev.category}</span>
           ${groupLabel}
           ${prTypeTag}
-          ${flagBadge}
         </div>
         <div class="event-count">${ev.prs.length} PR${ev.prs.length > 1 ? 's' : ''}</div>
         <div class="chevron">▼</div>
       </div>
       <div class="event-detail">
-        ${isFlagged ? `
-        <div style="background:#fff8e6;border-bottom:1px solid #e8c547;padding:10px 16px;font-size:12px;color:#7a5c00;display:flex;align-items:center;gap:8px;">
-          ⚠ <strong>Possible Contract Available</strong> — No material code so automatic contract matching was skipped. Review manually in Coupa before sourcing.
-        </div>` : ''}
+        ${detailBanner}
         <table class="data-table">
-          <thead><tr>
-            <th>Req #</th>
-            <th>Porg</th>
-            <th>${isNoCode ? 'Mat. Group' : 'Mat. Code'}</th>
-            <th>Item Description</th>
-            <th>${isNoCode ? 'PR Type' : 'Mat. Group'}</th>
-            <th>Value</th>
-            <th>SAP PR #</th>
-          </tr></thead>
-          <tbody>
-            ${ev.prs.map(pr => `
-              <tr${pr.flagged ? ' style="background:#fffbeb;"' : ''}>
-                <td class="mono" style="color:var(--accent);font-weight:600">${pr.req}</td>
-                <td class="mono" style="color:var(--ink2)">${pr.porg}</td>
-                <td class="mono" style="color:${isNoCode?'var(--gold)':'var(--ink2)'}">${isNoCode ? pr.matGrp : pr.matCode}</td>
-                <td>${pr.item}</td>
-                <td class="mono" style="color:var(--ink3)">${isNoCode ? '<span style="font-size:10px;background:#f0f4ff;border:1px solid #b8c8f0;color:#2a4080;padding:1px 6px;border-radius:3px;">desc-only</span>' : pr.matGrp}</td>
-                <td>${pr.value}</td>
-                <td class="mono" style="color:var(--ink3)">${pr.sapPR}</td>
-              </tr>
-            `).join('')}
-          </tbody>
+          ${tableHead}
+          <tbody>${tableBody}</tbody>
         </table>
       </div>
     </div>`;
@@ -1355,17 +1946,21 @@ function exportExcel() {
 
   // Summary sheet
   const summary = S.events.map(ev => ({
-    'Event ID':          ev.id,
-    'LOB':               ev.lob,
-    'Porg':              ev.porg,
-    'Purchasing Group':  ev.pgFull,
-    'Function':          ev.func,
-    'Category':          ev.category,
-    'Grouped By':        ev.groupBy === 'matGroup' ? 'Material Group' : 'Supplier',
-    'Material Group':    ev.matGrpLabel || '—',
-    'Previous Supplier': ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
-    'Possible Contract': ev.hasPossibleContract ? 'YES — Review Manually' : '',
-    'PR Count':          ev.prs.length
+    'Event ID':               ev.id,
+    'LOB':                    ev.lob,
+    'Porg':                   ev.porg,
+    'Purchasing Group':       ev.pgFull,
+    'Function':               ev.func,
+    'Category':               ev.category,
+    'PR Type':                ev.noCodeType ? 'Description-only' : 'Coded',
+    'Grouped By':             ev.groupBy === 'supplier' ? 'Supplier' : ev.groupBy === 'contract' ? 'Contract' : 'Material Group',
+    'Material Group':         ev.matGrpLabel || '—',
+    'Previous Supplier':      ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
+    'Last Price (Prev Sup)':  ev.groupBy === 'supplier' && ev.prevSupplierPrice != null ? ev.prevSupplierPrice : '—',
+    'Contract Status':        ev.noCodeType === 'exactContract' ? 'Recommended: ' + ev.recommendedContracts.map(c=>c.contractNo).join(', ')
+                            : ev.noCodeType === 'possibleContract' ? 'Possible Contract — Review'
+                            : '',
+    'PR Count':               ev.prs.length
   }));
   if (S.contractPRs.length) {
     summary.push({});
@@ -1376,22 +1971,27 @@ function exportExcel() {
   // Detail sheet
   const detail = [];
   S.events.forEach(ev => ev.prs.forEach(pr => detail.push({
-    'Event ID':          ev.id,
-    'LOB':               pr.lob,
-    'Porg':              pr.porg,
-    'Purchasing Group':  pr.pg,
-    'Function':          ev.func,
-    'Category':          ev.category,
-    'Grouped By':        ev.groupBy === 'matGroup' ? 'Material Group' : 'Supplier',
-    'Prev Supplier':     ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
-    'Possible Contract': ev.hasPossibleContract ? 'YES — Review' : '',
-    'PR Type':           pr.prType === 'nocode' ? 'Description-only' : 'Coded',
-    'Req #':             pr.req,
-    'Mat Code':          pr.matCode,
-    'Item':              pr.item,
-    'Mat Group':         pr.matGrp,
-    'Value':             pr.value,
-    'SAP PR #':          pr.sapPR
+    'Event ID':               ev.id,
+    'LOB':                    pr.lob,
+    'Porg':                   pr.porg,
+    'Purchasing Group':       pr.pg,
+    'Function':               ev.func,
+    'Category':               ev.category,
+    'PR Type':                pr.prType === 'nocode' ? 'Description-only' : 'Coded',
+    'Grouped By':             ev.groupBy === 'supplier' ? 'Supplier' : ev.groupBy === 'contract' ? 'Contract' : 'Material Group',
+    'Prev Supplier':          ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
+    'Last Price (Prev Sup)':  ev.groupBy === 'supplier' && ev.prevSupplierPrice != null ? ev.prevSupplierPrice : '—',
+    'Contract Status':        pr.noCodeType === 'exactContract' ? 'Recommended: ' + ev.recommendedContracts.map(c=>c.contractNo).join(', ')
+                            : pr.noCodeType === 'possibleContract' && pr.suggestedContracts && pr.suggestedContracts.length
+                              ? 'Possible: ' + pr.suggestedContracts.map(c=>c.contractNo).join(', ')
+                            : '',
+    'Req #':                  pr.req,
+    'Mat Code':               pr.matCode,
+    'Item':                   pr.item,
+    'Mat Group':              pr.matGrp,
+    'UoM':                    pr.uom || '—',
+    'Value':                  pr.value,
+    'SAP PR #':               pr.sapPR
   })));
   S.contractPRs.forEach(pr => detail.push({
     'Event ID':          'PR TAG CONTRACT',
