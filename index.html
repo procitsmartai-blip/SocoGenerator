@@ -3,2075 +3,1054 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SourcingAI — SOCO Engine</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@300;400;500&display=swap" rel="stylesheet">
+<title>Tender Justification</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root {
-  --bg: #f5f4f0;
-  --surface: #ffffff;
-  --surface2: #f0efe9;
-  --border: #e2e0d8;
-  --border2: #d0cec4;
-  --ink: #1a1916;
-  --ink2: #4a4843;
-  --ink3: #8a8780;
-  --accent: #1a472a;
-  --accent-light: #e8f4ec;
-  --accent2: #c8421a;
-  --accent2-light: #fdf0ec;
-  --gold: #b8860b;
-  --gold-light: #fdf8e8;
-  --blue: #1a3a5c;
-  --blue-light: #e8f0f8;
-  --purple: #5c1a72;
-  --purple-light: #f4e8f8;
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --bg:#F4F6FA; --white:#FFF; --border:#DDE2EE; --text:#1A2035;
+  --muted:#6B7A99; --accent:#2F5FD9; --green:#0BA360; --green-lt:#E6F7EF;
+  --red:#D93838; --red-lt:#FFECEC; --amber:#D97706; --amber-lt:#FFF8E6;
+  --radius:10px; --shadow:0 1px 4px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
 }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5;}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* TOPBAR */
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 6px rgba(0,0,0,.05);}
+.logo{font-weight:800;font-size:15px;letter-spacing:-.3px;}.logo span{color:var(--accent);}
+.topbar-right{display:flex;gap:8px;}
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  min-height: 100vh;
-  font-size: 14px;
-  line-height: 1.5;
-}
+/* MAIN */
+.main{max-width:980px;margin:0 auto;padding:22px 18px 80px;}
 
-/* Layout */
-.shell { display: flex; min-height: 100vh; }
+/* SECTION */
+.section{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden;}
+.section-head{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sn{background:var(--accent);color:#fff;font-weight:700;font-size:10px;width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sn.green{background:var(--green);}
+.st{font-weight:700;font-size:13px;}.sd{font-size:11px;color:var(--muted);margin-left:auto;}
+.section-body{padding:16px 18px;}
 
-/* Sidebar */
-.sidebar {
-  width: 220px;
-  flex-shrink: 0;
-  background: var(--ink);
-  display: flex;
-  flex-direction: column;
-  padding: 28px 0 24px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-}
+/* FIELDS */
+.fr{display:flex;gap:12px;margin-bottom:11px;}.fr:last-child{margin-bottom:0;}
+.fg{display:flex;flex-direction:column;gap:4px;flex:1;}
+.fl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+textarea,input[type=text],select{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 10px;outline:none;transition:border-color .15s,box-shadow .15s;width:100%;}
+textarea:focus,input[type=text]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,95,217,.08);background:var(--white);}
+textarea{resize:vertical;min-height:64px;}
 
-.logo {
-  padding: 0 20px 28px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  margin-bottom: 20px;
-}
-.logo-mark {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: 20px;
-  color: #fff;
-  letter-spacing: -0.5px;
-}
-.logo-mark span { color: #6dbe8d; }
-.logo-sub { font-size: 10px; color: rgba(255,255,255,0.35); margin-top: 2px; font-family: 'Fira Code', monospace; }
+/* TABLES (preview) */
+.tw{overflow-x:auto;margin-bottom:7px;}
+table{width:100%;border-collapse:collapse;}
+th{background:#F0F3FB;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;padding:8px 7px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:6px 7px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:12px;}
+tr:last-child td{border-bottom:none;}
 
-.nav-section {
-  padding: 0 12px;
-  margin-bottom: 8px;
-}
-.nav-label {
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: rgba(255,255,255,0.3);
-  padding: 0 8px;
-  margin-bottom: 4px;
-}
-.nav-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 9px 10px;
-  border-radius: 7px;
-  border: none;
-  background: none;
-  color: rgba(255,255,255,0.55);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-  text-align: left;
-  margin-bottom: 2px;
-}
-.nav-btn:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
-.nav-btn.active { background: rgba(109,190,141,0.18); color: #6dbe8d; font-weight: 600; }
-.nav-icon { font-size: 15px; width: 20px; text-align: center; }
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:36px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg);}
+.upload-zone:hover{border-color:var(--accent);background:#F0F4FF;}
+.upload-zone-icon{font-size:36px;margin-bottom:10px;}
+.upload-zone-title{font-weight:700;font-size:14px;color:var(--text);margin-bottom:4px;}
+.upload-zone-sub{font-size:11px;color:var(--muted);}
 
-.sidebar-status {
-  margin-top: auto;
-  padding: 16px 20px 0;
-  border-top: 1px solid rgba(255,255,255,0.08);
-}
-.status-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 11px;
-  color: rgba(255,255,255,0.4);
-}
-.status-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: rgba(255,255,255,0.15);
-}
-.status-dot.ok { background: #6dbe8d; box-shadow: 0 0 6px #6dbe8d; }
-.status-dot.warn { background: #e8c547; }
+/* PREVIEW CARDS */
+.pv-cards{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.pv-card{border-radius:8px;padding:13px 16px;flex:1;min-width:200px;}
+.pv-card.green{background:var(--green-lt);border:1px solid #b6e8d0;}
+.pv-card.amber{background:var(--amber-lt);border:1px solid #F5D87A;}
+.pv-card.blue{background:#EBF0FF;border:1px solid #C0CFFF;}
+.pv-title{font-weight:700;font-size:12px;margin-bottom:8px;}
+.sl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+.sv{font-size:15px;font-weight:800;color:var(--text);}
+.sv.pos{color:var(--green);}
+.sv.sm{font-size:12px;font-weight:700;}
 
-/* Main content */
-.main { flex: 1; overflow: hidden; }
+/* AWARD SUMMARY */
+.ss{display:none;margin-top:11px;padding:11px 15px;background:var(--green-lt);border:1px solid #b6e8d0;border-radius:8px;gap:20px;flex-wrap:wrap;}
+.si{display:flex;flex-direction:column;gap:2px;}
 
-.panel { display: none; padding: 36px 40px; max-width: 960px; }
-.panel.active { display: block; }
+/* BTNS */
+.btn{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:7px;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-p{background:var(--accent);color:#fff;}.btn-p:hover{background:#2450BF;}
+.btn-s{background:var(--white);color:var(--text);border:1px solid var(--border);}.btn-s:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm{font-size:11px;padding:5px 11px;}
+.btn-danger{background:var(--white);color:var(--red);border:1px solid var(--border);}.btn-danger:hover{border-color:var(--red);background:var(--red-lt);}
 
-.page-title {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--ink);
-  margin-bottom: 4px;
-  letter-spacing: -0.3px;
-}
-.page-sub {
-  font-size: 13px;
-  color: var(--ink3);
-  margin-bottom: 28px;
-}
+/* OUTPUT */
+.out-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.out-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:#FAFBFF;}
+.out-head h3{font-weight:700;font-size:14px;}
+.out-placeholder{padding:36px;text-align:center;color:var(--muted);font-size:13px;}
+.out-placeholder strong{color:var(--text);}
+#outArea{display:none;padding:28px 32px;font-family:'Courier New',Courier,monospace;font-size:12.5px;line-height:1.65;white-space:pre;overflow-x:auto;color:#1A2035;background:#FAFBFF;border-top:1px solid var(--border);tab-size:4;}
+.copy-cta{display:none;padding:14px 20px;background:#F0F4FF;border-top:1px solid #D0DAFF;gap:12px;align-items:center;}
+.copy-cta-btn{font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;padding:11px 28px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:8px;flex-shrink:0;}
+.copy-cta-btn:hover{background:#2450BF;transform:translateY(-1px);box-shadow:0 4px 12px rgba(47,95,217,.3);}
+.copy-cta-btn.copied{background:var(--green);}
+.copy-hint{font-size:12px;color:var(--muted);}
 
-/* Cards */
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 16px;
-}
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-}
-.card-title {
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.card-body { padding: 20px; }
-
-/* Upload zone */
-.upload-zone {
-  border: 2px dashed var(--border2);
-  border-radius: 8px;
-  padding: 28px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  position: relative;
-  background: var(--surface2);
-}
-.upload-zone:hover, .upload-zone.dragover {
-  border-color: var(--accent);
-  background: var(--accent-light);
-}
-.upload-zone.loaded {
-  border-color: var(--accent);
-  border-style: solid;
-  background: var(--accent-light);
-}
-.upload-zone input[type=file] {
-  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
-}
-.upload-icon-big { font-size: 32px; margin-bottom: 8px; }
-.upload-zone h4 { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
-.upload-zone p { font-size: 12px; color: var(--ink3); }
-.upload-loaded-label {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-top: 8px; font-size: 11px; font-weight: 600;
-  color: var(--accent); background: rgba(26,71,42,0.1);
-  border-radius: 4px; padding: 3px 10px;
-}
-
-/* Column mapper */
-.mapper-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
-  margin-top: 16px;
-}
-.mapper-row { display: flex; flex-direction: column; gap: 4px; }
-.mapper-label { font-size: 11px; font-weight: 600; color: var(--ink2); }
-.mapper-label .req { color: var(--accent2); margin-left: 3px; }
-.mapper-select {
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px;
-  background: var(--surface);
-  color: var(--ink);
-  outline: none;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
-.mapper-select:focus { border-color: var(--accent); }
-
-/* Buttons */
-.btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 10px 20px; border-radius: 7px; border: none;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 13px; font-weight: 700;
-  cursor: pointer; transition: all 0.15s;
-}
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-primary:hover { background: #1e5733; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(26,71,42,0.3); }
-.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
-.btn-secondary { background: var(--surface); border: 1px solid var(--border2); color: var(--ink2); }
-.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-.btn-danger { background: var(--surface); border: 1px solid #fecaca; color: var(--accent2); }
-.btn-danger:hover { background: var(--accent2-light); }
-.btn-sm { padding: 7px 14px; font-size: 12px; }
-
-.spinner-inline {
-  width: 14px; height: 14px;
-  border: 2px solid rgba(255,255,255,0.4);
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-  display: none;
-}
-.loading .spinner-inline { display: block; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Progress bar */
-.progress-wrap {
-  background: var(--border);
-  border-radius: 4px;
-  height: 6px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.progress-bar {
-  height: 100%; background: var(--accent);
-  border-radius: 4px;
-  transition: width 0.3s ease;
-  width: 0%;
-}
-
-/* Tags */
-.tag {
-  display: inline-flex; align-items: center;
-  font-size: 10px; font-weight: 700; padding: 2px 8px;
-  border-radius: 4px; letter-spacing: 0.3px;
-}
-.tag-ds { background: var(--accent-light); color: var(--accent); border: 1px solid rgba(26,71,42,0.2); }
-.tag-us { background: var(--blue-light); color: var(--blue); border: 1px solid rgba(26,58,92,0.2); }
-.tag-spot { background: var(--gold-light); color: var(--gold); border: 1px solid rgba(184,134,11,0.2); }
-.tag-cat { background: var(--accent2-light); color: var(--accent2); border: 1px solid rgba(200,66,26,0.2); }
-.tag-supplier { background: var(--purple-light); color: var(--purple); border: 1px solid rgba(92,26,114,0.2); }
-.tag-new { background: #fdf4e8; color: #8a5200; border: 1px solid rgba(138,82,0,0.2); }
-.tag-contract { background: var(--purple-light); color: var(--purple); border: 1px solid rgba(92,26,114,0.3); }
-
-/* Stats row */
-.stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
-.stat-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 18px;
-  min-width: 100px;
-  box-shadow: var(--shadow);
-}
-.stat-box .n {
-  font-size: 28px; font-weight: 800;
-  color: var(--accent); line-height: 1;
-  margin-bottom: 2px;
-  font-family: 'Fira Code', monospace;
-}
-.stat-box .l { font-size: 11px; color: var(--ink3); font-weight: 500; }
-
-/* Event cards */
-.event-list { display: flex; flex-direction: column; gap: 8px; }
-.event-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  animation: fadeUp 0.35s ease both;
-}
-@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-
-.event-row {
-  display: flex; align-items: center; gap: 12px;
-  padding: 13px 18px; cursor: pointer;
-  transition: background 0.12s;
-}
-.event-row:hover { background: var(--surface2); }
-
-.event-id {
-  font-family: 'Fira Code', monospace;
-  font-size: 12px; font-weight: 500;
-  color: var(--accent); min-width: 52px;
-}
-.event-tags { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
-.event-count {
-  font-size: 12px; color: var(--ink3);
-  min-width: 52px; text-align: right;
-}
-.chevron { color: var(--ink3); font-size: 11px; transition: transform 0.2s; }
-.event-card.open .chevron { transform: rotate(180deg); }
-
-.event-detail { display: none; border-top: 1px solid var(--border); }
-.event-card.open .event-detail { display: block; }
-
-/* Table */
-.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.data-table th {
-  padding: 8px 16px; text-align: left;
-  font-size: 10px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.8px; color: var(--ink3);
-  background: var(--surface2); border-bottom: 1px solid var(--border);
-}
-.data-table td {
-  padding: 9px 16px; border-bottom: 1px solid rgba(226,224,216,0.5);
-  color: var(--ink);
-}
-.data-table tr:last-child td { border-bottom: none; }
-.data-table tr:hover td { background: var(--surface2); }
-.data-table .mono { font-family: 'Fira Code', monospace; font-size: 11px; }
-
-/* Contract section */
-.contract-block {
-  background: var(--purple-light);
-  border: 1px solid rgba(92,26,114,0.2);
-  border-radius: var(--radius);
-  overflow: hidden;
-  margin-top: 20px;
-  box-shadow: var(--shadow);
-}
-.contract-block-header {
-  padding: 13px 18px;
-  font-size: 13px; font-weight: 700;
-  color: var(--purple);
-  display: flex; align-items: center; gap: 8px;
-  border-bottom: 1px solid rgba(92,26,114,0.15);
-}
-
-/* Rules toggles */
-.rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.rule-item {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  gap: 12px;
-}
-.rule-item:last-child { border-bottom: none; }
-.rule-text { font-size: 12px; color: var(--ink2); flex: 1; }
-.rule-text strong { display: block; font-size: 12px; color: var(--ink); font-weight: 600; }
-
-.toggle { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
-.toggle input { opacity: 0; width: 0; height: 0; }
-.toggle-track {
-  position: absolute; inset: 0;
-  background: var(--border2); border-radius: 22px;
-  cursor: pointer; transition: 0.2s;
-}
-.toggle-track:before {
-  content: ''; position: absolute;
-  width: 16px; height: 16px;
-  left: 3px; top: 3px;
-  background: #fff; border-radius: 50%;
-  transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
-}
-input:checked + .toggle-track { background: var(--accent); }
-input:checked + .toggle-track:before { transform: translateX(16px); }
-
-/* Portable library */
-.lib-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.lib-info {
-  font-size: 12px; color: var(--ink3);
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 14px;
-  margin-top: 12px;
-  line-height: 1.7;
-}
-
-/* Toast */
-.toast {
-  position: fixed; bottom: 24px; right: 24px;
-  background: var(--ink); color: #fff;
-  padding: 12px 20px; border-radius: 8px;
-  font-size: 13px; font-weight: 500;
-  box-shadow: var(--shadow-lg);
-  z-index: 9999;
-  transform: translateY(80px); opacity: 0;
-  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
-}
-.toast.show { transform: translateY(0); opacity: 1; }
-.toast.success { background: var(--accent); }
-.toast.error { background: var(--accent2); }
-
-/* Empty */
-.empty { text-align: center; padding: 60px 20px; color: var(--ink3); }
-.empty .icon { font-size: 40px; margin-bottom: 12px; }
-.empty h3 { font-size: 16px; font-weight: 700; color: var(--ink2); margin-bottom: 6px; }
-.empty p { font-size: 13px; max-width: 340px; margin: 0 auto; }
-
-/* Folder / Path picker */
-.source-tabs {
-  display: flex; gap: 0; margin-bottom: 14px;
-  border: 1px solid var(--border2); border-radius: 7px; overflow: hidden;
-  width: fit-content;
-}
-.source-tab {
-  padding: 7px 16px; font-size: 12px; font-weight: 600;
-  background: var(--surface2); color: var(--ink3);
-  border: none; cursor: pointer; transition: all 0.15s;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-}
-.source-tab.active { background: var(--accent); color: #fff; }
-.source-tab:not(.active):hover { background: var(--border); color: var(--ink2); }
-
-.source-panel { display: none; }
-.source-panel.active { display: block; }
-
-.folder-picker-wrap {
-  border: 1px solid var(--border); border-radius: 8px;
-  background: var(--surface2); overflow: hidden;
-}
-.folder-path-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px 16px; border-bottom: 1px solid var(--border);
-}
-.folder-path-input {
-  flex: 1; padding: 8px 12px;
-  border: 1px solid var(--border2); border-radius: 6px;
-  font-family: 'Fira Code', monospace; font-size: 12px;
-  background: var(--surface); color: var(--ink2);
-  outline: none;
-}
-.folder-path-input::placeholder { color: var(--ink3); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; }
-.folder-path-input:focus { border-color: var(--accent); }
-
-.folder-file-select-wrap {
-  padding: 12px 16px;
-  display: none;
-}
-.folder-file-select-label {
-  font-size: 11px; font-weight: 700; color: var(--ink2); margin-bottom: 6px;
-}
-.folder-file-select {
-  width: 100%; padding: 8px 12px;
-  border: 1px solid var(--border); border-radius: 6px;
-  font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px;
-  background: var(--surface); color: var(--ink);
-  outline: none; cursor: pointer; margin-bottom: 10px;
-}
-.folder-file-select:focus { border-color: var(--accent); }
-.folder-files-found {
-  font-size: 11px; color: var(--ink3); margin-top: 6px;
-}
-.folder-api-note {
-  padding: 10px 16px;
-  font-size: 11px; color: var(--ink3);
-  border-top: 1px solid var(--border);
-  line-height: 1.6;
-  display: flex; gap: 8px; align-items: flex-start;
-}
-
-/* Alert */
-.alert {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 12px 16px; border-radius: 7px;
-  font-size: 12px; line-height: 1.6; margin-bottom: 14px;
-}
-.alert-info { background: var(--blue-light); border: 1px solid rgba(26,58,92,0.15); color: var(--blue); }
-.alert-warn { background: var(--gold-light); border: 1px solid rgba(184,134,11,0.2); color: #6b5000; }
-
-.divider { height: 1px; background: var(--border); margin: 20px 0; }
+/* MISC */
+.badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-block;}
+.badge-green{background:var(--green-lt);color:var(--green);}
+.badge-blue{background:#EBF0FF;color:var(--accent);}
+.ra{animation:fi .18s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+.toast{position:fixed;bottom:18px;right:18px;z-index:999;background:var(--green);color:#fff;padding:9px 16px;border-radius:7px;font-size:12px;font-weight:600;opacity:0;transform:translateY(5px);transition:all .2s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
 </style>
 </head>
 <body>
-<div class="shell">
 
-<!-- SIDEBAR -->
-<div class="sidebar">
-  <div class="logo">
-    <div class="logo-mark">Sourcing<span>AI</span></div>
-    <div class="logo-sub">v2.2 · Porg · 500K · 20-col</div>
-  </div>
-  <div class="nav-section">
-    <div class="nav-label">Workflow</div>
-    <button class="nav-btn active" onclick="nav('library')" id="nav-library">
-      <span class="nav-icon">🗄️</span> Library Setup
-    </button>
-    <button class="nav-btn" onclick="nav('soco')" id="nav-soco">
-      <span class="nav-icon">⚡</span> Run SOCO
-    </button>
-    <button class="nav-btn" onclick="nav('rules')" id="nav-rules">
-      <span class="nav-icon">⚙️</span> Rules Config
-    </button>
-  </div>
-  <div class="sidebar-status">
-    <div class="status-row">
-      <div class="status-dot" id="dot-supplier"></div>
-      <span id="lbl-supplier">Supplier library empty</span>
-    </div>
-    <div class="status-row">
-      <div class="status-dot" id="dot-contract"></div>
-      <span id="lbl-contract">Contract library empty</span>
-    </div>
+<div class="topbar">
+  <div class="logo">TENDER<span>JUST</span></div>
+  <div class="topbar-right">
+    <button class="btn btn-s" onclick="clearForm()">↺ Clear</button>
+    <button class="btn btn-p" onclick="gen()">⚡ Generate</button>
   </div>
 </div>
 
-<!-- MAIN -->
 <div class="main">
 
-  <!-- LIBRARY PANEL -->
-  <div class="panel active" id="panel-library">
-    <div class="page-title">Library Setup</div>
-    <div class="page-sub">Upload your Supplier History and Contract data once a week. Stored locally in your browser — no data leaves your machine.</div>
-
-    <div class="alert alert-info">
-      💡 <span>These files are stored in your browser's IndexedDB. Use <strong>Export Library</strong> to back them up as a portable JSON file you can reload on any machine.</span>
-    </div>
-
-    <!-- Supplier -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🏭 Historical Supplier Data</div>
-        <div id="supplier-count" style="font-size:12px;color:var(--ink3)"></div>
-      </div>
-      <div class="card-body">
-        <!-- Source tabs -->
-        <div class="source-tabs">
-          <button class="source-tab active" id="tab-supplier-folder" onclick="switchSourceTab('supplier','folder')">📁 Load from Folder</button>
-          <button class="source-tab" id="tab-supplier-upload" onclick="switchSourceTab('supplier','upload')">⬆ Upload File</button>
-        </div>
-
-        <!-- FOLDER PANEL -->
-        <div class="source-panel active" id="src-supplier-folder">
-          <div class="folder-picker-wrap">
-            <div class="folder-path-row">
-              <input class="folder-path-input" id="path-supplier" readonly placeholder="No folder selected — click Browse to pick your shared drive folder…">
-              <button class="btn btn-secondary btn-sm" onclick="browseFolder('supplier')">📂 Browse…</button>
-            </div>
-            <div class="folder-file-select-wrap" id="folder-file-wrap-supplier">
-              <div class="folder-file-select-label">Select file from folder:</div>
-              <select class="folder-file-select" id="folder-file-supplier" onchange="onFolderFileChange('supplier')">
-                <option value="">— select a file —</option>
-              </select>
-              <div class="folder-files-found" id="folder-files-found-supplier"></div>
-            </div>
-            <div class="folder-api-note">
-              ℹ️ The browser will ask for one-time permission to access the folder. Navigate to your network/shared drive in the picker.
-            </div>
-          </div>
-        </div>
-
-        <!-- UPLOAD PANEL -->
-        <div class="source-panel" id="src-supplier-upload">
-          <div class="upload-zone" id="zone-supplier" ondragover="dzOver(event,'zone-supplier')" ondragleave="dzLeave('zone-supplier')" ondrop="dzDrop(event,'supplier')">
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'supplier')">
-            <div class="upload-icon-big">📊</div>
-            <h4>Drop Supplier History file here</h4>
-            <p>Excel or CSV · up to 500K rows · 20 cols</p>
-          </div>
-        </div>
-
-        <!-- Bug 1 fix: loaded label lives outside both panels so it shows regardless of active tab -->
-        <div class="upload-loaded-label" id="loaded-supplier" style="display:none;margin-top:10px;">✓ File loaded — map columns below</div>
-        <!-- Bug 2 fix: progress bar lives at card level so parsing progress is always visible -->
-        <div class="progress-wrap" style="display:none;margin-top:8px;" id="prog-supplier"><div class="progress-bar" id="pb-supplier"></div></div>
-
-        <div id="mapper-supplier" style="display:none">
-          <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;">Map Columns</div>
-          <div class="mapper-grid" id="mapper-supplier-grid"></div>
-          <div style="margin-top:16px;">
-            <button class="btn btn-primary" onclick="saveLibrary('supplier')" id="btn-save-supplier">
-              <div class="spinner-inline"></div>
-              <span>Save to Library</span>
-            </button>
-          </div>
-        </div>
+<!-- ① BACKGROUND -->
+<div class="section">
+  <div class="section-head"><div class="sn">1</div><div class="st">Background &amp; Rationale</div><div class="sd">Why are we buying this?</div></div>
+  <div class="section-body">
+    <div class="fr">
+      <div class="fg"><label class="fl">Operational Need</label>
+        <textarea id="bg_need" placeholder="e.g. Routine requirement for Alstom boiler ~120 MT/day. Optimising cargo due to limited approved RKAB 2026…"></textarea>
       </div>
     </div>
-
-    <!-- Contract -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📄 Contract Data</div>
-        <div id="contract-count" style="font-size:12px;color:var(--ink3)"></div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Previous OA / PO Reference</label>
+        <textarea id="bg_oa" style="min-height:52px" placeholder="e.g. OA 25001485 / 2025 — refer to last contract at same price. Previous vendor: PT. Celebes Bara Energi."></textarea>
       </div>
-      <div class="card-body">
-        <!-- Source tabs -->
-        <div class="source-tabs">
-          <button class="source-tab active" id="tab-contract-folder" onclick="switchSourceTab('contract','folder')">📁 Load from Folder</button>
-          <button class="source-tab" id="tab-contract-upload" onclick="switchSourceTab('contract','upload')">⬆ Upload File</button>
-        </div>
-
-        <!-- FOLDER PANEL -->
-        <div class="source-panel active" id="src-contract-folder">
-          <div class="folder-picker-wrap">
-            <div class="folder-path-row">
-              <input class="folder-path-input" id="path-contract" readonly placeholder="No folder selected — click Browse to pick your shared drive folder…">
-              <button class="btn btn-secondary btn-sm" onclick="browseFolder('contract')">📂 Browse…</button>
-            </div>
-            <div class="folder-file-select-wrap" id="folder-file-wrap-contract">
-              <div class="folder-file-select-label">Select file from folder:</div>
-              <select class="folder-file-select" id="folder-file-contract" onchange="onFolderFileChange('contract')">
-                <option value="">— select a file —</option>
-              </select>
-              <div class="folder-files-found" id="folder-files-found-contract"></div>
-            </div>
-            <div class="folder-api-note">
-              ℹ️ The browser will ask for one-time permission to access the folder. Navigate to your network/shared drive in the picker.
-            </div>
-          </div>
-        </div>
-
-        <!-- UPLOAD PANEL -->
-        <div class="source-panel" id="src-contract-upload">
-          <div class="upload-zone" id="zone-contract" ondragover="dzOver(event,'zone-contract')" ondragleave="dzLeave('zone-contract')" ondrop="dzDrop(event,'contract')">
-            <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'contract')">
-            <div class="upload-icon-big">📑</div>
-            <h4>Drop Contract file here</h4>
-            <p>Excel or CSV · up to 500K rows · 20 cols</p>
-          </div>
-        </div>
-
-        <!-- Bug 1 fix: loaded label lives outside both panels so it shows regardless of active tab -->
-        <div class="upload-loaded-label" id="loaded-contract" style="display:none;margin-top:10px;">✓ File loaded — map columns below</div>
-        <!-- Bug 2 fix: progress bar lives at card level so parsing progress is always visible -->
-        <div class="progress-wrap" style="display:none;margin-top:8px;" id="prog-contract"><div class="progress-bar" id="pb-contract"></div></div>
-
-        <div id="mapper-contract" style="display:none">
-          <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;">Map Columns</div>
-          <div class="mapper-grid" id="mapper-contract-grid"></div>
-          <div style="margin-top:16px;">
-            <button class="btn btn-primary" onclick="saveLibrary('contract')" id="btn-save-contract">
-              <div class="spinner-inline"></div>
-              <span>Save to Library</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Portable export/import -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📦 Portable Library</div>
-      </div>
-      <div class="card-body">
-        <div class="lib-actions">
-          <button class="btn btn-secondary" onclick="exportLibrary()">↓ Export Library JSON</button>
-          <label class="btn btn-secondary" style="cursor:pointer;position:relative;">
-            ↑ Import Library JSON
-            <input type="file" accept=".json" style="position:absolute;inset:0;opacity:0;cursor:pointer;" onchange="importLibrary(this)">
-          </label>
-          <button class="btn btn-danger btn-sm" onclick="clearLibrary()">🗑 Clear All</button>
-        </div>
-        <div class="lib-info">
-          Export saves your supplier + contract lookups as a compact JSON file.<br>
-          Import it on any machine to restore the library instantly — no re-uploading needed.
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- SOCO PANEL -->
-  <div class="panel" id="panel-soco">
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-      <div>
-        <div class="page-title">Run SOCO</div>
-        <div class="page-sub">Upload your PR data. The app will join against your library and generate sourcing events.</div>
-      </div>
-      <button onclick="document.getElementById('dt-modal').style.display='flex'" style="display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap;">
-        🧠 How does SOCO work?
-      </button>
-    </div>
-
-    <div id="lib-warning" class="alert alert-warn" style="display:none">
-      ⚠️ <span>Library not fully loaded. Go to <strong>Library Setup</strong> to upload Supplier and Contract data first.</span>
-    </div>
-
-    <!-- PR Upload -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📋 PR Data</div>
-        <div id="pr-count" style="font-size:12px;color:var(--ink3)"></div>
-      </div>
-      <div class="card-body">
-        <div class="upload-zone" id="zone-pr" ondragover="dzOver(event,'zone-pr')" ondragleave="dzLeave('zone-pr')" ondrop="dzDrop(event,'pr')">
-          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFile(this,'pr')">
-          <div class="upload-icon-big">📋</div>
-          <h4>Drop PR Data file here</h4>
-          <p>Excel or CSV · your daily requisition extract</p>
-          <div class="upload-loaded-label" id="loaded-pr" style="display:none">✓ File loaded — map columns below</div>
-        </div>
-        <div id="mapper-pr" style="display:none">
-          <div style="margin-top:16px;font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:8px;">Map Columns</div>
-          <div class="mapper-grid" id="mapper-pr-grid"></div>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn btn-primary" onclick="runSOCO()" id="btn-run" style="margin-bottom:28px;" disabled>
-      <div class="spinner-inline"></div>
-      <span>⚡ Generate Sourcing Events</span>
-    </button>
-
-    <!-- Results -->
-    <div id="results-area" style="display:none">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <div style="font-size:13px;font-weight:700;color:var(--ink)">Output</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-sm" onclick="exportExcel()">↓ Export Excel</button>
-          <button class="btn btn-secondary btn-sm" onclick="exportJSON()">↓ Export JSON</button>
-        </div>
-      </div>
-      <div class="stats-row" id="stats-row"></div>
-      <div class="event-list" id="event-list"></div>
-      <div id="contract-block"></div>
-    </div>
-  </div>
-
-  <!-- RULES PANEL -->
-  <div class="panel" id="panel-rules">
-    <div class="page-title">Rules Configuration</div>
-    <div class="page-sub">Toggle which grouping rules are applied during SOCO generation.</div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">🏢 LOB Rules</div></div>
-      <div class="card-body">
-        <div class="rule-item">
-          <div class="rule-text"><strong>LOB Boundary</strong>Events cannot cross Lines of Business (DS / US)</div>
-          <label class="toggle"><input type="checkbox" id="r-lob" checked><div class="toggle-track"></div></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">👤 Purchasing Group Rules</div></div>
-      <div class="card-body">
-        <div class="rule-item">
-          <div class="rule-text"><strong>Function (first char of PG)</strong>E→DS Spot Buy · D→DS Cat Mgrs · V→US Spot Buy · U→US Cat Mgrs</div>
-          <label class="toggle"><input type="checkbox" id="r-handler" checked><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Category (last char of PG)</strong>Each last character = separate category → separate event</div>
-          <label class="toggle"><input type="checkbox" id="r-buyergrp" checked><div class="toggle-track"></div></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">🏭 Supplier Consolidation</div></div>
-      <div class="card-body">
-        <div class="rule-item">
-          <div class="rule-text"><strong>Consolidate by Previous Supplier</strong>PRs with same historical supplier grouped into one event</div>
-          <label class="toggle"><input type="checkbox" id="r-supplier" checked><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Separate "No Previous Supplier"</strong>PRs with no history get their own "new market" event</div>
-          <label class="toggle"><input type="checkbox" id="r-nosupplier" checked><div class="toggle-track"></div></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">📄 Contract Rules</div></div>
-      <div class="card-body">
-        <div class="rule-item">
-          <div class="rule-text"><strong>Contract Tagging</strong>PRs with active contracts are excluded from events and tagged instead</div>
-          <label class="toggle"><input type="checkbox" id="r-contract" checked><div class="toggle-track"></div></label>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">🔍 Supplier Match Strictness</div></div>
-      <div class="card-body">
-        <div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">PR with Nomat — Supplier History Lookup</div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict Porg</strong>PR with Nomat must match supplier history on same Porg</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-porg-coded" checked><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict LOB</strong>PR with Nomat must match supplier history on same LOB</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-lob-coded"><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict PG</strong>PR with Nomat must match supplier history on same Purchasing Group</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-pg-coded"><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict Plant</strong>PR with Nomat must match supplier history on same Plant</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-plant-coded"><div class="toggle-track"></div></label>
-        </div>
-        <div style="font-size:11px;font-weight:700;color:var(--ink3);margin:12px 0 8px;text-transform:uppercase;letter-spacing:.05em;">Desc-only PR — Supplier History Lookup (Step 3)</div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict Porg</strong>Desc-only PR must match supplier history on same Porg</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-porg-nomat" checked><div class="toggle-track"></div></label>
-        </div>
-        <div class="rule-item">
-          <div class="rule-text"><strong>Strict LOB</strong>Desc-only PR must match supplier history on same LOB</div>
-          <label class="toggle"><input type="checkbox" id="r-sup-lob-nomat"><div class="toggle-track"></div></label>
-        </div>
-      </div>
-    </div>
-  </div>
-
-</div>
-</div>
-
-<!-- DECISION TREE MODAL -->
-<div id="dt-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-  <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;width:min(820px,95vw);max-height:88vh;overflow-y:auto;padding:28px 32px;position:relative;box-shadow:0 24px 64px rgba(0,0,0,0.18);">
-    <button onclick="document.getElementById('dt-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;color:var(--ink2);">✕ Close</button>
-    <div style="font-size:17px;font-weight:800;color:var(--ink);margin-bottom:4px;">🧠 SOCO Decision Tree</div>
-    <div style="font-size:12px;color:var(--ink3);margin-bottom:24px;">How each PR is classified and grouped into sourcing events</div>
-
-    <!-- CODED PR -->
-    <div style="font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Branch A — PR with Nomat (has material code)</div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;">
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:#6366f1;border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#f5f3ff;border:1px solid #c4b5fd;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:#4f46e5;">1 · Contract Match</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Code</span>
-            <span style="color:#a5b4fc;font-size:11px;align-self:center;">+</span>
-            <span style="background:#e0e7ff;border:1px solid #a5b4fc;color:#3730a3;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg</span>
-            <span style="color:#a5b4fc;font-size:11px;align-self:center;">match contract library</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>PR TAG CONTRACT</strong></div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:#16a34a;border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#f0fdf4;border:1px solid #86efac;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:#14532d;">2 · Historical PO Available</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Code</span>
-            <span style="color:#15803d;font-size:11px;align-self:center;">match supplier history ·</span>
-            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg</span>
-            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">LOB</span>
-            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">PG</span>
-            <span style="background:#166534;border:1px solid #14532d;color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Plant</span>
-            <span style="color:#15803d;font-size:11px;align-self:center;">per rules config</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + Supplier</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:var(--ink3);border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:var(--ink2);">3 · No Supplier Found</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:var(--border);border:1px solid var(--border2);color:var(--ink3);font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">No history match</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + <em>"—"</em></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- DESC-ONLY PR -->
-    <div style="font-size:12px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Branch B — PR No Nomat (Desc Only)</div>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px;">
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:#16a34a;border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#dcfce7;border:1px solid #86efac;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:#15803d;">Step 1 · Exact Contract Match</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#bbf7d0;border:1px solid #4ade80;color:#166534;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc exact</span>
-            <span style="background:#bbf7d0;border:1px solid #4ade80;color:#166534;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg strict</span>
-            <span style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Group opt</span>
-            <span style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">UoM opt</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>✅ Contract Recommended</strong> · cheapest first if multiple · buyer confirms</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:#ca8a04;border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#fefce8;border:1px solid #fde047;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:#a16207;">Step 2 · Similar Contract Match</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc wordMatch ≥75%</span>
-            <span style="background:#fef9c3;border:1px solid #fde047;color:#854d0e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg strict</span>
-            <span style="background:#fefce8;border:1px solid #fde047;color:#a16207;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Mat Group opt</span>
-            <span style="background:#fefce8;border:1px solid #fde047;color:#a16207;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">UoM opt</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>⚠ Possible Contract</strong> · all matches shown · cheapest ⭐ first</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:#7c3aed;border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#f5f3ff;border:1px solid #c4b5fd;border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:#6d28d9;">Step 3 · Historical PO Available by Description</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Item Desc wordMatch ≥75%</span>
-            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">Porg per rules</span>
-            <span style="background:#ede9fe;border:1px solid #c4b5fd;color:#5b21b6;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">LOB per rules</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>🔗 Prev Supplier</strong> · PRs with same matched supplier → one event · shows last price</div>
-        </div>
-      </div>
-      <div style="display:flex;align-items:stretch;gap:0;">
-        <div style="width:4px;background:var(--gold);border-radius:4px;flex-shrink:0;"></div>
-        <div style="flex:1;background:#fdf8e8;border:1px solid rgba(184,134,11,.25);border-left:none;border-radius:0 8px 8px 0;padding:10px 14px;">
-          <div style="font-size:12px;font-weight:700;color:var(--gold);">Step 4 · No Match</div>
-          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-            <span style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;">No contract or supplier history found</span>
-          </div>
-          <div style="font-size:11px;color:var(--ink2);margin-top:6px;">→ <strong>Group:</strong> LOB + Porg + PG + Category + Function + Mat Group</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- wordMatch note -->
-    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;font-size:11px;color:var(--ink3);line-height:1.7;">
-      <strong style="color:var(--ink2);">wordMatch definition</strong> — tokenise both descriptions (split on spaces/punctuation, min 2 chars), strip trailing <em>S</em> from words ≥4 chars (CLIPS→CLIP), check ≥75% of shorter description's words appear in longer. Requires ≥2 meaningful words on both sides.<br>
-      <strong style="color:var(--ink2);">optMatch</strong> — condition only enforced when <em>both</em> sides have a non-empty value.
     </div>
   </div>
 </div>
 
-<!-- TOAST -->
+<!-- ② EXCEL UPLOAD -->
+<div class="section">
+  <div class="section-head"><div class="sn green">2</div><div class="st">Tender Data — Excel Upload</div><div class="sd">Items · Vendor bids · Winner selection</div></div>
+  <div class="section-body">
+
+    <!-- Upload zone -->
+    <div class="upload-zone" id="uploadZone"
+         onclick="document.getElementById('xlFile').click()"
+         ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+         ondragleave="this.style.borderColor=''"
+         ondrop="event.preventDefault();this.style.borderColor='';handleDrop(event)">
+      <div class="upload-zone-icon">📊</div>
+      <div class="upload-zone-title">Drop Excel file here or click to browse</div>
+      <div class="upload-zone-sub">Accepts .xlsx — platform export format</div>
+      <input type="file" id="xlFile" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this)">
+    </div>
+
+    <!-- Last Price upload bar — always visible -->
+    <div style="margin-top:10px;padding:10px 14px;background:#F8FAFF;border:1px dashed var(--border);border-radius:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:10px;font-weight:700;color:var(--accent);white-space:nowrap">📋 LAST PRICE FILE</span>
+      <span style="font-size:11px;color:var(--muted);flex:1">Optional — upload to show ↑↓ price movement vs last PO/OA</span>
+      <div id="lpStatus" style="display:none;font-size:11px;font-weight:700;color:var(--green)">✓ loaded</div>
+      <button class="btn btn-s btn-sm btn-danger" id="lpClear" onclick="clearLP()" style="display:none">✕ Remove</button>
+      <button class="btn btn-s btn-sm" onclick="downloadLPTemplate()">⬇ Download Template</button>
+      <button class="btn btn-s btn-sm" onclick="document.getElementById('lpFile').click()">↑ Upload Last Price</button>
+      <input type="file" id="lpFile" accept=".xlsx,.xls" style="display:none" onchange="handleLPFile(this)">
+    </div>
+
+    <!-- Preview / FX prompt / Winner selection (shown after upload) -->
+    <div id="xlPreview" style="display:none"></div>
+
+  </div>
+</div>
+
+<!-- ③ JUSTIFICATION -->
+<div class="section">
+  <div class="section-head"><div class="sn">3</div><div class="st">Justification &amp; Special Conditions</div><div class="sd">Narrative &amp; PO terms</div></div>
+  <div class="section-body">
+    <div class="fr">
+      <div class="fg"><label class="fl">Award Rationale (3 points recommended)</label>
+        <textarea id="j_why" rows="3" placeholder="1. Single source for March — all alternatives unavailable or non-compliant&#10;2. Quality meets Smart Marunda standard specification&#10;3. Price 7% below ICI index — IDR 120,970/MT saving"></textarea>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Quality / Penalty Clauses (exact PO wording)</label>
+        <textarea id="j_pen" rows="3" placeholder="e.g. GCV < 6200 ARB → penalty = PO Price − (GCV Actual / 6200 × coal price)&#10;Ash > 11% → (Actual Ash − 11%) × 100 × IDR 2,600/ton"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ④ AWARD SUMMARY (live — fed from winner selection) -->
+<div class="section" id="winSumSection">
+  <div class="section-head"><div class="sn">4</div><div class="st">Award Summary</div><div class="sd">Auto-populated from winner selection above</div></div>
+  <div class="section-body" style="padding:14px 18px">
+    <div id="sumEmpty" style="color:var(--muted);font-size:12px;text-align:center;padding:12px 0">
+      Upload Excel and select winners in <strong>Section 2</strong> to auto-populate the award summary.
+    </div>
+    <div id="sumTotals" style="display:none;margin-top:0;padding:12px 16px;background:#F0F3FB;border-radius:8px;border:1px solid var(--border)">
+      <div style="display:flex;gap:28px;flex-wrap:wrap">
+        <div><div class="sl">Total Awarded Spend</div><div class="sv" id="s_spend" style="font-size:16px;font-weight:800;color:var(--text)">—</div></div>
+        <div><div class="sl">Awarded To</div><div id="s_win" style="font-size:13px;font-weight:700;color:var(--green);margin-top:2px">—</div></div>
+        <div><div class="sl">Savings vs Base Price</div><div class="sv pos" id="s_cai" style="font-size:16px;font-weight:800">—</div></div>
+        <div><div class="sl">Savings vs Market Price</div><div class="sv pos" id="s_cam" style="font-size:16px;font-weight:800">—</div></div>
+        <div><div class="sl">Savings vs Market %</div><div class="sv pos" id="s_pct" style="font-size:16px;font-weight:800">—</div></div>
+      </div>
+    </div>
+    <div id="sumCards" style="display:none;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div class="out-wrap">
+  <div class="out-head">
+    <h3>📄 Generated Justification</h3>
+    <button class="btn btn-s" onclick="gen()" style="font-size:11px">↻ Regenerate</button>
+  </div>
+  <div class="out-placeholder" id="outPh">Fill in the form above, then hit <strong>⚡ Generate</strong> in the top bar.</div>
+  <pre id="outArea"></pre>
+  <div class="copy-cta" id="copyCta">
+    <button class="copy-cta-btn" id="copyBtn" onclick="copyOut()">📋 Copy to Clipboard</button>
+    <span class="copy-hint">Paste into email, Word, or your procurement system — formatting is preserved.</span>
+  </div>
+</div>
+
+</div><!-- /main -->
 <div class="toast" id="toast"></div>
 
 <script>
-// =====================================================================
-// STATE
-// =====================================================================
-const S = {
-  rawFiles: {},
-  colHeaders: {},
-  mappings: {},
-  libMeta: {},
-  events: [],
-  contractPRs: [],
-  flaggedPRs: []
+// ═══════════════════════════════════════════════════════════════════════════
+// FORMATTING HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+const W  = 90;
+const D2 = '═'.repeat(W);
+const D1 = '─'.repeat(W);
+const num = n => (isNaN(n)||n===null||n===undefined) ? '—' : Math.round(n).toLocaleString('id-ID');
+const idr = n => (isNaN(n)||(!n&&n!==0)) ? '—' : 'IDR ' + Math.round(n).toLocaleString('id-ID');
+const pct = n => isNaN(n) ? '—' : (n*100).toFixed(1)+'%';
+const pL  = (s,n) => String(s??'').slice(0,n).padEnd(n);
+const ctr = (s,w=W) => { const p=Math.max(0,w-s.length); return ' '.repeat(Math.floor(p/2))+s+' '.repeat(Math.ceil(p/2)); };
+const kv  = (k,val,kw=28) => val ? `  ${pL(k,kw)}: ${val}\n` : '';
+
+// Format amount in any currency
+const fmt = (n, cur='IDR') => {
+  if (isNaN(n)||(!n&&n!==0)) return '—';
+  if (!cur || cur==='IDR') return 'IDR ' + Math.round(n).toLocaleString('id-ID');
+  const s = Number(n).toFixed(4).replace(/\.?0+$/, '');
+  return cur + ' ' + s;
 };
 
-// =====================================================================
-// CONFIG — tweak here for even larger files
-// =====================================================================
-const CFG = {
-  PARSE_CHUNK: 50000,   // rows yielded to UI per tick during parsing
-  DB_CHUNK:    20000,   // rows per IndexedDB transaction
-  MAX_ROWS:    500000,
-  MAX_COLS:    20
+// Option B: IDR primary + original currency in brackets (omitted if already IDR)
+const idrOrig = (idrVal, origVal, origCur) => {
+  const base = idr(idrVal);
+  if (!origCur || origCur==='IDR') return base;
+  const s = Number(origVal).toFixed(4).replace(/\.?0+$/, '');
+  return `${base} (${origCur} ${s})`;
 };
 
-// =====================================================================
-// INDEXEDDB
-// =====================================================================
-let db;
-const DB_NAME = 'SourcingAI_v4';
-const DB_VER  = 1;
-
-function initDB() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
-    req.onupgradeneeded = e => {
-      const d = e.target.result;
-      // supplier & contract use composite id = matCode||porg
-      if (!d.objectStoreNames.contains('supplier')) d.createObjectStore('supplier', { keyPath: 'id' });
-      if (!d.objectStoreNames.contains('contract')) d.createObjectStore('contract', { keyPath: 'id' });
-      if (!d.objectStoreNames.contains('meta'))     d.createObjectStore('meta',     { keyPath: 'key' });
-    };
-    req.onsuccess = e => { db = e.target.result; res(); };
-    req.onerror   = rej;
-  });
-}
-
-// Write records in chunks; first chunk clears the store
-async function dbWriteChunked(store, records) {
-  const CHUNK = CFG.DB_CHUNK;
-  for (let start = 0; start < records.length; start += CHUNK) {
-    const batch = records.slice(start, start + CHUNK);
-    await new Promise((res, rej) => {
-      const tx = db.transaction(store, 'readwrite');
-      const st = tx.objectStore(store);
-      if (start === 0) st.clear();
-      batch.forEach(r => st.put(r));
-      tx.oncomplete = res;
-      tx.onerror    = rej;
-    });
-    await sleep(0); // yield to UI
-  }
-}
-
-// Convenience: put a small array (replaces store)
-async function dbPut(store, records) { return dbWriteChunked(store, records); }
-
-// Put a single record WITHOUT clearing the store — used for meta updates
-// so saving supplier meta never wipes contract meta and vice versa
-async function dbPutOne(store, record) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readwrite');
-    tx.objectStore(store).put(record);
-    tx.oncomplete = res;
-    tx.onerror    = rej;
-  });
-}
-
-async function dbGetAll(store) {
-  return new Promise((res, rej) => {
-    const tx  = db.transaction(store, 'readonly');
-    const req = tx.objectStore(store).getAll();
-    req.onsuccess = () => res(req.result);
-    req.onerror   = rej;
-  });
-}
-
-async function dbGet(store, key) {
-  return new Promise((res, rej) => {
-    const tx  = db.transaction(store, 'readonly');
-    const req = tx.objectStore(store).get(key);
-    req.onsuccess = () => res(req.result);
-    req.onerror   = rej;
-  });
-}
-
-async function dbClear(store) {
-  return new Promise((res, rej) => {
-    const tx = db.transaction(store, 'readwrite');
-    tx.objectStore(store).clear();
-    tx.oncomplete = res; tx.onerror = rej;
-  });
-}
-
-// =====================================================================
-// NAVIGATION
-// =====================================================================
-function nav(page) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('panel-' + page).classList.add('active');
-  document.getElementById('nav-'   + page).classList.add('active');
-  if (page === 'soco') checkLibWarning();
-}
-
-// =====================================================================
-// SOURCE TAB SWITCHER
-// =====================================================================
-function switchSourceTab(type, mode) {
-  ['folder','upload'].forEach(m => {
-    document.getElementById('tab-'  + type + '-' + m).classList.toggle('active', m === mode);
-    document.getElementById('src-'  + type + '-' + m).classList.toggle('active', m === mode);
-  });
-}
-
-// =====================================================================
-// FOLDER PICKER — File System Access API
-// =====================================================================
-const FolderState = { handles: {}, files: {} };
-
-async function browseFolder(type) {
-  if (!window.showDirectoryPicker) {
-    toast('⚠ Your browser does not support folder access. Use Chrome or Edge, or switch to Upload File.', 'error');
-    return;
-  }
-  try {
-    const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
-    FolderState.handles[type] = dirHandle;
-
-    // Show folder name in path input
-    const pathEl = document.getElementById('path-' + type);
-    pathEl.value = dirHandle.name + '  (scanning…)';
-
-    // Scan entries for xlsx/xls/csv files
-    const found = [];
-    for await (const [name, handle] of dirHandle.entries()) {
-      if (handle.kind === 'file' && /\.(xlsx|xls|csv)$/i.test(name)) {
-        found.push({ name, handle });
-      }
+function wrap(text, w=W-4, indent='  ') {
+  return text.split('\n').map(line => {
+    if (line.length<=w) return indent+line;
+    const words=line.split(' '); let out='',cur='';
+    for (const wd of words) {
+      if ((cur?cur+' '+wd:wd).length>w){out+=indent+cur+'\n';cur=wd;}
+      else cur=cur?cur+' '+wd:wd;
     }
-    found.sort((a, b) => a.name.localeCompare(b.name));
-    FolderState.files[type] = found;
-
-    pathEl.value = dirHandle.name;
-
-    // Populate dropdown
-    const sel = document.getElementById('folder-file-' + type);
-    sel.innerHTML = '<option value="">— select a file —</option>' +
-      found.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
-
-    const wrap  = document.getElementById('folder-file-wrap-' + type);
-    const found_lbl = document.getElementById('folder-files-found-' + type);
-    wrap.style.display = 'block';
-    found_lbl.textContent = found.length
-      ? `${found.length} Excel/CSV file${found.length > 1 ? 's' : ''} found`
-      : '⚠ No Excel or CSV files found in this folder.';
-
-    toast(`✓ Folder opened: ${found.length} file${found.length !== 1 ? 's' : ''} found`, 'success');
-  } catch (err) {
-    if (err.name !== 'AbortError') toast('Folder error: ' + err.message, 'error');
-  }
+    return out+(cur?indent+cur:'');
+  }).join('\n');
 }
 
-async function onFolderFileChange(type) {
-  const sel = document.getElementById('folder-file-' + type);
-  const idx = sel.value;
-  if (idx === '') return;
+const v = id => (document.getElementById(id)?.value || '').trim();
 
-  const entry = FolderState.files[type][parseInt(idx)];
-  if (!entry) return;
-
-  try {
-    const file = await entry.handle.getFile();
-    // Update path display to include filename
-    const pathEl = document.getElementById('path-' + type);
-    const dirName = FolderState.handles[type] ? FolderState.handles[type].name : '';
-    pathEl.value = dirName ? dirName + ' / ' + file.name : file.name;
-
-    parseXLSX(file, type);
-  } catch (err) {
-    toast('Could not read file: ' + err.message, 'error');
-  }
+function showToast(msg, isErr=false) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=isErr?'var(--red)':'var(--green)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800);
 }
 
-// =====================================================================
-// FILE HANDLING — streaming parse with live progress
-// =====================================================================
-function dzOver(e, id) { e.preventDefault(); document.getElementById(id).classList.add('dragover'); }
-function dzLeave(id)   { document.getElementById(id).classList.remove('dragover'); }
-function dzDrop(e, type) {
-  e.preventDefault(); dzLeave('zone-' + type);
-  if (e.dataTransfer.files[0]) parseXLSX(e.dataTransfer.files[0], type);
+// ═══════════════════════════════════════════════════════════════════════════
+// EXCEL STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let excelData   = null;
+let lastPriceMap = null;   // key: 'id::ItemID' or 'desc::lowercase_desc' → {lastPrice, poRef, date, notes}
+
+// ── Last Price file handlers ────────────────────────────────────────────────
+const _LP_TEMPLATE_B64 = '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';
+
+function downloadLPTemplate() {
+  const bytes = Uint8Array.from(atob(_LP_TEMPLATE_B64), c=>c.charCodeAt(0));
+  const blob  = new Blob([bytes], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url   = URL.createObjectURL(blob);
+  const a     = document.createElement('a');
+  a.href      = url;
+  a.download  = 'LastPrice_Template.xlsx';
+  a.click();
+  URL.revokeObjectURL(url);
 }
-function handleFile(input, type) { if (input.files[0]) parseXLSX(input.files[0], type); }
 
-function parseXLSX(file, type) {
-  // Show parse progress immediately
-  const progWrap = document.getElementById('prog-' + type);
-  const pb       = document.getElementById('pb-'   + type);
-  if (progWrap) { progWrap.style.display = 'block'; pb.style.width = '5%'; }
-
-  const countEl = document.getElementById(type === 'pr' ? 'pr-count' : type + '-count');
-  if (countEl) countEl.textContent = 'Reading file…';
-
+function handleLPFile(input) {
+  const f = input.files[0]; if (!f) return;
   const reader = new FileReader();
   reader.onload = e => {
     try {
-      // XLSX.read can handle large files; dense mode is faster
-      const wb   = XLSX.read(e.target.result, { type: 'binary', dense: true });
-      const ws   = wb.Sheets[wb.SheetNames[0]];
-      if (pb) pb.style.width = '40%';
-
-      // sheet_to_json with defval keeps all 20 cols
-      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-      if (!rows.length) { toast('File appears empty', 'error'); return; }
-      if (pb) pb.style.width = '80%';
-
-      // Cap and warn
-      let finalRows = rows;
-      if (rows.length > CFG.MAX_ROWS) {
-        toast(`⚠ File has ${rows.length.toLocaleString()} rows — capped at ${CFG.MAX_ROWS.toLocaleString()}`, 'warn');
-        finalRows = rows.slice(0, CFG.MAX_ROWS);
-      }
-
-      // Cap columns (keep first MAX_COLS)
-      const allHeaders = Object.keys(finalRows[0]);
-      const headers    = allHeaders.slice(0, CFG.MAX_COLS);
-      if (allHeaders.length > CFG.MAX_COLS) {
-        toast(`⚠ File has ${allHeaders.length} columns — using first ${CFG.MAX_COLS}`, 'warn');
-        finalRows = finalRows.map(r => {
-          const o = {};
-          headers.forEach(h => { o[h] = r[h]; });
-          return o;
-        });
-      }
-
-      S.rawFiles[type]   = finalRows;
-      S.colHeaders[type] = headers;
-
-      if (pb) { pb.style.width = '100%'; setTimeout(() => { if(progWrap) progWrap.style.display='none'; }, 600); }
-
-      document.getElementById('loaded-' + type).style.display = 'inline-flex';
-      // Mark upload zone too if in upload tab
-      const zone = document.getElementById('zone-' + type);
-      if (zone) zone.classList.add('loaded');
-
-      const rowLabel = finalRows.length.toLocaleString() + ' rows · ' + headers.length + ' cols';
-      if (countEl) countEl.textContent = rowLabel;
-
-      // Build mapper
-      if (type === 'pr') {
-        buildMapper('pr',
-          ['req','porg','pg','lob','matCode','matGroup','uom','plant','item','value','sapPR'],
-          ['Req #','Porg*','Purchasing Group*','LOB','Material Code','Material Group','UoM','Plant','Item Description','Value','SAP PR #']
-        );
-        document.getElementById('btn-run').disabled = false;
-      } else if (type === 'supplier') {
-        buildMapper('supplier', ['matCode','porg','pg','plant','lob','supplierName','itemDesc','matGroup','uom','lastPrice'], ['Material Code*','Porg*','Purchasing Group','Plant','LOB','Supplier Name*','Item Description','Material Group','UoM','Last Price']);
-      } else {
-        buildMapper('contract', ['matCode','porg','contractNo','contractSupplier','itemDesc','matGroup','uom','unitPrice'], ['Material Code*','Porg (Contract Purchase Organization)*','Contract Number*','Contract Supplier','Item Description','Material Group','UoM','Unit Price (Contract)']);
-      }
-
-      document.getElementById('mapper-' + type).style.display = 'block';
-      toast('✓ Loaded: ' + rowLabel, 'success');
-    } catch(err) {
-      toast('Parse error: ' + err.message, 'error');
-      console.error(err);
-    }
-  };
-  reader.readAsBinaryString(file);
-}
-
-// =====================================================================
-// COLUMN MAPPER — handles up to 20 cols
-// =====================================================================
-function buildMapper(type, fields, labels) {
-  const headers = S.colHeaders[type];
-  const grid    = document.getElementById('mapper-' + type + '-grid');
-  grid.innerHTML = fields.map((f, i) => {
-    const isReq = labels[i].includes('*');
-    const lbl   = labels[i].replace('*', '');
-    const auto  = autoDetect(headers, f);
-    return `
-      <div class="mapper-row">
-        <label class="mapper-label">${lbl}${isReq ? '<span class="req">*</span>' : ''}</label>
-        <select class="mapper-select" id="map-${type}-${f}">
-          ${!isReq ? '<option value="">— skip —</option>' : ''}
-          ${headers.map(h => `<option value="${h}" ${h === auto ? 'selected' : ''}>${h.length > 28 ? h.slice(0,26)+'…' : h}</option>`).join('')}
-        </select>
-      </div>`;
-  }).join('');
-}
-
-function autoDetect(headers, field) {
-  const patterns = {
-    req:              /req|requisition/i,
-    porg:             /porg|purch.*org|purchasing.*org|contract.*purch.*org/i,
-    pg:               /purch.*group|pg\b/i,
-    lob:              /\blob\b/i,
-    matCode:          /mat.*code|material.*code|item.*code|matnr/i,
-    matGroup:         /mat.*group|material.*group|matkl|commodity/i,
-    item:             /item|material|desc/i,
-    value:            /total|value|amount|mask/i,
-    sapPR:            /sap.*pr|initial.*pr/i,
-    supplierName:     /supplier.*name|vendor.*name|name/i,
-    contractNo:       /contract.*no|no.*contract|contract.*num|contract.*id/i,
-    contractSupplier: /contract.*sup|sup.*contract/i,
-    itemDesc:         /item.*desc|description|material.*desc|short.*text/i,
-    matGroup:         /mat.*group|material.*group|matkl|commodity/i,
-    uom:              /uom|unit.*meas|base.*unit|uom/i,
-    pg:               /purch.*grp|purchasing.*group|^pg$|purch.*group/i,
-    plant:            /^plant$|plant.*code|werks/i,
-    unitPrice:        /contract.*price|unit.*price|net.*price|price.*unit|price/i,
-    lastPrice:        /last.*price|prev.*price|po.*price|order.*price|net.*order.*price/i,
-    lob:              /^lob$|line.*of.*bus|business.*unit/i
-  };
-  const pat = patterns[field];
-  if (!pat) return headers[0];
-  return headers.find(h => pat.test(h)) || headers[0];
-}
-
-function getMapping(type) {
-  const mapped = {};
-  document.querySelectorAll(`[id^="map-${type}-"]`).forEach(sel => {
-    const key = sel.id.replace(`map-${type}-`, '');
-    mapped[key] = sel.value;
-  });
-  return mapped;
-}
-
-// =====================================================================
-// LIBRARY SAVE — chunked DB writes with live progress + row counter
-// =====================================================================
-async function saveLibrary(type) {
-  const rows = S.rawFiles[type];
-  if (!rows) { toast('No file loaded', 'error'); return; }
-
-  const mapping = getMapping(type);
-  S.mappings[type] = mapping;
-
-  const btn      = document.getElementById('btn-save-' + type);
-  const progWrap = document.getElementById('prog-' + type);
-  const pb       = document.getElementById('pb-'   + type);
-  const countEl  = document.getElementById(type + '-count');
-  btn.classList.add('loading'); btn.disabled = true;
-  progWrap.style.display = 'block'; pb.style.width = '0%';
-
-  try {
-    // Build full records array in one pass (fast)
-    const records = [];
-    for (let i = 0; i < rows.length; i++) {
-      const row     = rows[i];
-      const matCode = norm(row[mapping.matCode] || '');
-      const porg    = norm(row[mapping.porg] || '');
-
-      // For contract, skip rows with no material code (contract always needs a mat code to match)
-      // For supplier, keep all rows — desc-only rows are needed for no-nomat PR matching
-      if (type === 'contract' && !matCode) continue;
-
-      // Composite key: use matCode if present, else fall back to row index so desc-only rows get a unique id
-      const id = matCode ? `${matCode}||${porg}` : `NOMAT||${i}||${porg}`;
-
-      if (type === 'supplier') {
-        records.push({ id, matCode, porg,
-          pg:           norm(row[mapping.pg]          || ''),
-          plant:        norm(row[mapping.plant]        || ''),
-          lob:          norm(row[mapping.lob]          || ''),
-          supplierName: norm(row[mapping.supplierName] || ''),
-          itemDesc:     (row[mapping.itemDesc]     || '').toString().trim(),
-          matGroup:     norm(row[mapping.matGroup]  || ''),
-          uom:          norm(row[mapping.uom]       || ''),
-          lastPrice:    parseFloat(row[mapping.lastPrice]) || null
-        });
-      } else {
-        records.push({
-          id, matCode, porg,
-          contractNo:       (row[mapping.contractNo]       || '').toString(),
-          contractSupplier: norm(row[mapping.contractSupplier] || ''),
-          itemDesc:         (row[mapping.itemDesc]  || '').toString().trim(),
-          matGroup:         norm(row[mapping.matGroup] || ''),
-          uom:              norm(row[mapping.uom]      || ''),
-          unitPrice:        parseFloat(row[mapping.unitPrice]) || null
-        });
-      }
-
-      // Yield every PARSE_CHUNK rows so UI stays responsive
-      if (i % CFG.PARSE_CHUNK === 0 && i > 0) {
-        pb.style.width = Math.round((i / rows.length) * 50) + '%';
-        if (countEl) countEl.textContent = `Processing… ${i.toLocaleString()} / ${rows.length.toLocaleString()}`;
-        await sleep(0);
-      }
-    }
-
-    pb.style.width = '50%';
-    if (countEl) countEl.textContent = `Writing to IndexedDB… (${records.length.toLocaleString()} records)`;
-
-    // Write in DB_CHUNK-sized transactions
-    const CHUNK = CFG.DB_CHUNK;
-    for (let start = 0; start < records.length; start += CHUNK) {
-      const batch = records.slice(start, start + CHUNK);
-      await new Promise((res, rej) => {
-        const tx = db.transaction(type, 'readwrite');
-        const st = tx.objectStore(type);
-        if (start === 0) st.clear();
-        batch.forEach(r => st.put(r));
-        tx.oncomplete = res; tx.onerror = rej;
+      const wb  = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const ws  = wb.Sheets[wb.SheetNames[0]];
+      const rows= XLSX.utils.sheet_to_json(ws, {header:1, defval:null});
+      const map = {};
+      let count = 0;
+      rows.forEach((row, i) => {
+        if (i < 3) return;                            // skip title + instruction + header
+        const itemId = row[0] ? String(row[0]).trim() : '';
+        const desc   = row[1] ? String(row[1]).trim() : '';
+        const price  = Number(row[2]) || 0;
+        const poRef  = row[3] ? String(row[3]).trim() : '';
+        const date   = row[4] ? String(row[4]).trim() : '';
+        const notes  = row[5] ? String(row[5]).trim() : '';
+        if (!price || (!itemId && !desc)) return;
+        const entry = {lastPrice:price, poRef, date, notes, itemId, desc};
+        if (itemId) map[`id::${itemId}`]             = entry;
+        if (desc)   map[`desc::${desc.toLowerCase()}`] = entry;
+        count++;
       });
-      const pct = 50 + Math.round(((start + batch.length) / records.length) * 50);
-      pb.style.width = pct + '%';
-      if (countEl) countEl.textContent = `Writing… ${Math.min(start + CHUNK, records.length).toLocaleString()} / ${records.length.toLocaleString()} rows`;
-      await sleep(0);
-    }
-
-    // Save meta — dbPutOne to avoid clearing the other library's meta entry
-    const meta = { key: type, count: rows.length, updated: new Date().toLocaleString() };
-    await dbPutOne('meta', meta);
-    S.libMeta[type] = meta;
-
-    pb.style.width = '100%';
-    if (countEl) countEl.textContent = rows.length.toLocaleString() + ' rows · ' + S.colHeaders[type].length + ' cols · ✓ saved';
-    updateSidebarStatus();
-    toast(`✓ ${rows.length.toLocaleString()} records saved to library`, 'success');
-  } catch (err) {
-    toast('Save failed: ' + err.message, 'error');
-    console.error(err);
-  }
-
-  btn.classList.remove('loading'); btn.disabled = false;
-}
-
-// =====================================================================
-// PORTABLE EXPORT / IMPORT
-// =====================================================================
-async function exportLibrary() {
-  toast('Exporting...', '');
-  const supplierRecords = await dbGetAll('supplier');
-  const contractRecords = await dbGetAll('contract');
-  const meta = { supplier: S.libMeta.supplier, contract: S.libMeta.contract };
-  const payload = JSON.stringify({ meta, supplier: supplierRecords, contract: contractRecords });
-  const blob = new Blob([payload], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `SourcingAI_Library_${today()}.json`; a.click();
-  toast('Library exported', 'success');
-}
-
-async function importLibrary(input) {
-  if (!input.files[0]) return;
-  const reader = new FileReader();
-  reader.onload = async e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (!data.supplier || !data.contract) throw new Error('Invalid library file');
-
-      await dbPut('supplier', data.supplier);
-      await dbPut('contract', data.contract);
-
-      if (data.meta) {
-        if (data.meta.supplier) await dbPutOne('meta', { key: 'supplier', ...data.meta.supplier });
-        if (data.meta.contract) await dbPutOne('meta', { key: 'contract', ...data.meta.contract });
-        S.libMeta = data.meta || {};
-      }
-
-      updateSidebarStatus();
-      document.getElementById('supplier-count').textContent = data.supplier.length.toLocaleString() + ' rows (imported)';
-      document.getElementById('contract-count').textContent = data.contract.length.toLocaleString() + ' rows (imported)';
-      toast(`✓ Library imported: ${data.supplier.length.toLocaleString()} suppliers, ${data.contract.length.toLocaleString()} contracts`, 'success');
-    } catch (err) {
-      toast('Import failed: ' + err.message, 'error');
-    }
+      lastPriceMap = count ? map : null;
+      document.getElementById('lpStatus').style.display = count ? 'block' : 'none';
+      document.getElementById('lpStatus').textContent   = `✓ ${count} item(s) loaded`;
+      document.getElementById('lpClear').style.display  = count ? 'inline-flex' : 'none';
+      if (count) { renderPreview(); showToast(`✓ Last Price loaded — ${count} items`); }
+      else         showToast('No valid rows found in Last Price file', true);
+    } catch(err) { showToast('Last Price parse error: ' + err.message, true); }
   };
-  reader.readAsText(input.files[0]);
+  reader.readAsArrayBuffer(f);
 }
 
-async function clearLibrary() {
-  if (!confirm('Clear all library data? This cannot be undone.')) return;
-  await dbClear('supplier');
-  await dbClear('contract');
-  await dbClear('meta');
-  S.libMeta = {};
-  updateSidebarStatus();
-  document.getElementById('supplier-count').textContent = '';
-  document.getElementById('contract-count').textContent = '';
-  toast('Library cleared', '');
+function clearLP() {
+  lastPriceMap = null;
+  document.getElementById('lpFile').value = '';
+  document.getElementById('lpStatus').style.display = 'none';
+  document.getElementById('lpClear').style.display  = 'none';
+  renderPreview();
+  showToast('Last Price data cleared');
 }
 
-// =====================================================================
-// SOCO ENGINE
-// =====================================================================
-async function runSOCO() {
-  const prRows = S.rawFiles['pr'];
-  if (!prRows || !prRows.length) { toast('No PR data loaded', 'error'); return; }
+function getLastPrice(item) {
+  if (!lastPriceMap) return null;
+  return lastPriceMap[`id::${item.itemId||''}`]
+      || lastPriceMap[`desc::${(item.name||'').toLowerCase()}`]
+      || null;
+}
 
-  const btn = document.getElementById('btn-run');
-  btn.classList.add('loading'); btn.disabled = true;
+function handleDrop(e) { const f=e.dataTransfer.files[0]; if(f) processFile(f); }
+function handleFile(input) { const f=input.files[0]; if(f) processFile(f); }
 
-  try {
-    const supplierRecords = await dbGetAll('supplier');
-    const contractRecords = await dbGetAll('contract');
-
-    // Build contract lookup map keyed by "matCode||porg"
-    const contractMap = {};
-    contractRecords.forEach(r => { contractMap[`${r.matCode}||${r.porg}`] = { contractNo: r.contractNo, contractSupplier: r.contractSupplier }; });
-
-    // No-nomat lists: only records that have itemDesc populated
-    const noMatContractList = contractRecords.filter(r => r.itemDesc && r.itemDesc.trim());
-    const noMatSupplierList = supplierRecords.filter(r => r.itemDesc && r.itemDesc.trim());
-
-    const pm = getMapping('pr');
-    const rules = {
-      lob:           document.getElementById('r-lob').checked,
-      handler:       document.getElementById('r-handler').checked,
-      buyerGrp:      document.getElementById('r-buyergrp').checked,
-      supplier:      document.getElementById('r-supplier').checked,
-      contract:      document.getElementById('r-contract').checked,
-      // Supplier match strictness — coded PR
-      supPorgCoded:  document.getElementById('r-sup-porg-coded').checked,
-      supLobCoded:   document.getElementById('r-sup-lob-coded').checked,
-      supPgCoded:    document.getElementById('r-sup-pg-coded').checked,
-      supPlantCoded: document.getElementById('r-sup-plant-coded').checked,
-      // Supplier match strictness — desc-only PR
-      supPorgNomat:  document.getElementById('r-sup-porg-nomat').checked,
-      supLobNomat:   document.getElementById('r-sup-lob-nomat').checked,
-    };
-
-    const eventMap    = {};
-    S.contractPRs     = [];
-    S.flaggedPRs      = [];
-
-    prRows.forEach(row => {
-      const matCode = norm(row[pm.matCode] || '');
-      const req     = norm(row[pm.req]     || '');
-      const pg      = norm(row[pm.pg]      || '');
-      const porg    = norm(row[pm.porg]    || '');
-      const lob     = rules.lob ? norm(row[pm.lob] || '') : 'ALL';
-      const matGrp  = norm(row[pm.matGroup]|| '');
-      const plant   = norm(row[pm.plant]   || '');
-      const item    = (row[pm.item]  || '').toString().trim();
-      const value   = row[pm.value]  || '';
-      const sapPR   = (row[pm.sapPR] || '').toString().trim();
-
-      // Derived fields
-      const func     = rules.handler  ? getFunction(pg) : 'ALL';
-      const category = rules.buyerGrp ? getCategory(pg) : 'ALL';
-
-      // Optional field match — only enforce when BOTH sides are non-empty
-      const optMatch = (a, b) => !a || !b || a === b;
-
-      // UoM from PR
-      const uom = norm(row[pm.uom] || '');
-
-      // ─────────────────────────────────────────────────────────
-      // BRANCH A: Coded PR (has material code)
-      // ─────────────────────────────────────────────────────────
-      if (matCode) {
-        // 1. Contract check: matCode AND Porg must both match
-        const contractInfo = rules.contract ? contractMap[`${matCode}||${porg}`] : null;
-        if (contractInfo) {
-          S.contractPRs.push({
-            req, pg, porg, lob, matCode, matGrp, item, value, sapPR,
-            prType: 'coded', ...contractInfo
-          });
-          return;
-        }
-
-        // 2. Supplier lookup: matCode + Porg strict; PG + Plant optional (only enforce if both sides have value)
-        const supRecord = rules.supplier ? supplierRecords.find(s =>
-          s.matCode === matCode &&
-          (!rules.supPorgCoded  || s.porg  === porg)  &&
-          (!rules.supLobCoded   || optMatch(norm(s.lob),   lob))  &&
-          (!rules.supPgCoded    || optMatch(norm(s.pg),    pg))   &&
-          (!rules.supPlantCoded || optMatch(norm(s.plant), plant))
-        ) : null;
-        const prevSup = supRecord ? supRecord.supplierName : 'NO_PREV';
-
-        // Key prefix 'C' ensures coded PRs never mix with desc-only PRs
-        const key = `C||${lob}||${porg}||${pg}||${category}||${func}||${prevSup}`;
-
-        if (!eventMap[key]) {
-          eventMap[key] = {
-            lob, porg, pgFull: pg, category, func,
-            noCodeType: null,
-            prevSupplier: prevSup === 'NO_PREV' ? '-' : prevSup,
-            groupBy: 'supplier',
-            matGrpLabel: '',
-            hasPossibleContract: false,
-            recommendedContracts: [],
-            prs: []
-          };
-        }
-        eventMap[key].prs.push({ req, pg, porg, lob, matCode, matGrp, uom, plant, item, value, sapPR, prType: 'coded', noCodeType: null, suggestedContracts: [], flagged: false });
-
-      // ─────────────────────────────────────────────────────────
-      // BRANCH B: Desc-only PR (no material code) — 4-step logic
-      // ─────────────────────────────────────────────────────────
-      } else {
-        const prDesc    = norm(item);
-        const prPorg    = porg;
-        const prMatGrp  = matGrp;
-        const prUom     = uom;
-        const prPG      = pg;
-
-        // Word-overlap match:
-        // Tokenise both descriptions, check ≥80% of the SHORTER description's
-        // meaningful words appear in the longer one.
-        // Handles suffixes like "- HR", "- MR", typos, extra words.
-        // Requires ≥2 meaningful words on both sides to avoid false positives.
-        const wordMatch = (a, b) => {
-          const stem = w => w.length >= 4 ? w.replace(/S$/, '') : w;
-          const tokens = s => s.split(/[\s\-,./()]+/).filter(w => w.length >= 2).map(stem);
-          const wA = tokens(a), wB = tokens(b);
-          if (wA.length < 2 || wB.length < 2) return false;
-          const [shorter, longer] = wA.length <= wB.length ? [wA, wB] : [wB, wA];
-          const longerSet = new Set(longer);
-          const hits = shorter.filter(w => longerSet.has(w)).length;
-          return hits / shorter.length >= 0.75;
-        };
-
-        // Sort contracts cheapest first; nulls go last
-        const sortByPrice = arr => [...arr].sort((a, b) => {
-          if (a.unitPrice == null && b.unitPrice == null) return 0;
-          if (a.unitPrice == null) return 1;
-          if (b.unitPrice == null) return -1;
-          return a.unitPrice - b.unitPrice;
-        });
-
-        let noCodeType, groupKey, recommendedContracts = [], suggestedContracts = [], matchedSupplier = null, matchedSupplierPrice = null;
-
-        // ── STEP 1: Exact contract match
-        const exactMatches = rules.contract ? noMatContractList.filter(c =>
-          norm(c.itemDesc) === prDesc &&
-          norm(c.porg)     === prPorg &&
-          optMatch(norm(c.matGroup), prMatGrp) &&
-          optMatch(norm(c.uom),      prUom)
-        ) : [];
-
-        if (exactMatches.length) {
-          const sorted = sortByPrice(exactMatches);
-          noCodeType = exactMatches.length > 1 ? 'multiExactContract' : 'exactContract';
-          recommendedContracts = sorted.map(c => ({
-            contractNo: c.contractNo,
-            contractSupplier: c.contractSupplier,
-            unitPrice: c.unitPrice
-          }));
-          const contractKey = sorted.map(c => norm(c.contractNo)).sort().join('|');
-          groupKey = `NEC||${lob}||${porg}||${pg}||${category}||${func}||${contractKey}`;
-
-        // ── STEP 2: Similar contract match
+function processFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const parsed = parseExcel(data);
+      if (parsed) {
+        excelData = parsed;
+        const gaps = validateCurrencies(parsed);
+        if (gaps.length) {
+          window._fxGaps = gaps;
+          renderFxPrompt(gaps);
+          showToast('⚠️ Exchange rates required — see Section 2', true);
         } else {
-          const similarMatches = rules.contract ? noMatContractList.filter(c =>
-            wordMatch(prDesc, norm(c.itemDesc)) &&
-            norm(c.porg)     === prPorg &&
-            optMatch(norm(c.matGroup), prMatGrp) &&
-            optMatch(norm(c.uom),      prUom)
-          ) : [];
-
-          if (similarMatches.length) {
-            const sorted = sortByPrice(similarMatches);
-            noCodeType = similarMatches.length > 1 ? 'multiPossibleContract' : 'possibleContract';
-            suggestedContracts = sorted.map(c => ({
-              contractNo: c.contractNo,
-              contractSupplier: c.contractSupplier,
-              unitPrice: c.unitPrice
-            }));
-            groupKey = `NSC||${lob}||${porg}||${pg}||${category}||${func}||${prMatGrp || 'UNKNOWN'}`;
-
-          // ── STEP 3: Similar supplier match (contains desc, optional matGrp/uom, strict porg+pg)
-          } else {
-            const supMatch = rules.supplier
-              ? noMatSupplierList.find(s =>
-                  wordMatch(prDesc, norm(s.itemDesc)) &&
-                  (!rules.supPorgNomat || s.porg === prPorg) &&
-                  (!rules.supLobNomat  || optMatch(norm(s.lob), lob))
-                )
-              : null;
-
-            if (supMatch) {
-              noCodeType          = 'prevSupplier';
-              matchedSupplier     = supMatch.supplierName;
-              matchedSupplierPrice = supMatch.lastPrice || null;
-              groupKey = `NPS||${lob}||${porg}||${pg}||${category}||${func}||${norm(matchedSupplier)}`;
-
-            // ── STEP 4: No match — group by mat group
-            } else {
-              noCodeType = 'noMatch';
-              groupKey = `NNM||${lob}||${porg}||${pg}||${category}||${func}||${prMatGrp || 'UNKNOWN'}`;
-
-              // Only debug the first occurrence of each unique desc to avoid spam
-              if (!window._socoDebug) window._socoDebug = new Set();
-              if (!window._socoDebug.has(prDesc)) {
-                window._socoDebug.add(prDesc);
-                console.log(`[DBG] "${item}" | prPorg:${prPorg} prPG:${prPG} prMatGrp:${prMatGrp} prUom:${prUom} | listSize:${noMatSupplierList.length}`);
-                // Find first record where wordMatch passes
-                const wmHit = noMatSupplierList.find(s => wordMatch(prDesc, norm(s.itemDesc)));
-                if (wmHit) {
-                  console.log(`  wordMatch HIT: desc:"${wmHit.itemDesc}" sup:"${wmHit.supplierName}" porg:${norm(wmHit.porg)} pg:${norm(wmHit.pg)} | porgOK:${optMatch(norm(wmHit.porg),prPorg)} pgOK:${optMatch(norm(wmHit.pg),prPG)} mgOK:${optMatch(norm(wmHit.matGroup),prMatGrp)} uomOK:${optMatch(norm(wmHit.uom),prUom)}`);
-                } else {
-                  console.log(`  NO wordMatch found in entire list of ${noMatSupplierList.length} records`);
-                  // Show first 3 records whose desc contains any word from prDesc
-                  const prWords = prDesc.split(/\s+/).filter(w => w.length >= 4);
-                  const partials = noMatSupplierList.filter(s => prWords.some(w => norm(s.itemDesc).includes(w))).slice(0,3);
-                  partials.forEach((s,i) => console.log(`  partial[${i}] desc:"${s.itemDesc}" sup:"${s.supplierName}"`));
-                  if (!partials.length) console.log(`  No partial keyword matches either — itemDesc may not be populated in supplier library`);
-                }
-              }
-            }
-          }
+          window._fxGaps = [];
+          renderPreview();
+          updSum();
+          showToast('✓ Excel loaded — ' + parsed.items.length + ' items, ' + parsed.vendors.length + ' vendors');
         }
+      } else {
+        showToast('Could not parse file — check format', true);
+      }
+    } catch(err) { showToast('Error: ' + err.message, true); }
+  };
+  reader.readAsArrayBuffer(file);
+}
 
-        if (!eventMap[groupKey]) {
-          eventMap[groupKey] = {
-            lob, porg, pgFull: pg, category, func,
-            noCodeType,
-            prevSupplier:        noCodeType === 'prevSupplier' ? matchedSupplier : '—',
-            prevSupplierPrice:   noCodeType === 'prevSupplier' ? matchedSupplierPrice : null,
-            groupBy:             noCodeType === 'prevSupplier' ? 'supplier' : noCodeType === 'exactContract' || noCodeType === 'multiExactContract' ? 'contract' : 'matGroup',
-            matGrpLabel:         prMatGrp || 'Unknown',
-            hasPossibleContract: noCodeType === 'possibleContract' || noCodeType === 'multiPossibleContract',
-            recommendedContracts: (noCodeType === 'exactContract' || noCodeType === 'multiExactContract') ? recommendedContracts : [],
-            prs: []
-          };
-        }
-        // Merge recommended contracts if additional PRs bring new ones
-        if (noCodeType === 'exactContract') {
-          recommendedContracts.forEach(rc => {
-            if (!eventMap[groupKey].recommendedContracts.find(x => x.contractNo === rc.contractNo))
-              eventMap[groupKey].recommendedContracts.push(rc);
-          });
-        }
-
-        eventMap[groupKey].prs.push({
-          req, pg, porg, lob, matCode: '—', matGrp, uom: prUom, item, value, sapPR,
-          prType: 'nocode', noCodeType,
-          suggestedContracts,
-          flagged: noCodeType === 'exactContract' || noCodeType === 'possibleContract'
-        });
+// ═══════════════════════════════════════════════════════════════════════════
+// CURRENCY VALIDATION & FX RATE HANDLING (Option A+B)
+// ═══════════════════════════════════════════════════════════════════════════
+function validateCurrencies(d) {
+  const seen = new Set();
+  const gaps = [];
+  d.vendors.forEach(v => {
+    v.items.forEach(vi => {
+      if (vi.bidPrice > 0 && vi.bidPriceIDR === 0 && vi.currency && vi.currency !== 'IDR') {
+        const key = v.name + '::' + vi.currency;
+        if (!seen.has(key)) { seen.add(key); gaps.push({vendor: v.name, currency: vi.currency}); }
       }
     });
+  });
+  return gaps;
+}
 
-    // Sort: coded first, then by LOB → Porg → PG → supplier/matGrp
-    const sorted = Object.entries(eventMap)
-      .sort(([ka, a], [kb, b]) => {
-        const typeA = ka.startsWith('C') ? 0 : 1;
-        const typeB = kb.startsWith('C') ? 0 : 1;
-        if (typeA !== typeB) return typeA - typeB;
-        if (a.lob  !== b.lob)  return a.lob  < b.lob  ? -1 : 1;
-        if (a.porg !== b.porg) return a.porg < b.porg ? -1 : 1;
-        if (a.pgFull !== b.pgFull) return a.pgFull < b.pgFull ? -1 : 1;
-        const aSort = a.groupBy === 'supplier' ? a.prevSupplier : a.matGrpLabel;
-        const bSort = b.groupBy === 'supplier' ? b.prevSupplier : b.matGrpLabel;
-        return aSort < bSort ? -1 : 1;
-      })
-      .map(([, v]) => v);
+function renderFxPrompt(gaps) {
+  // Group vendors by currency
+  const byCur = {};
+  gaps.forEach(g => { if (!byCur[g.currency]) byCur[g.currency]=[]; byCur[g.currency].push(g.vendor); });
 
-    S.events = sorted.map((e, i) => ({ id: `SE-${String(i+1).padStart(2,'0')}`, ...e }));
-    renderResults();
-    document.getElementById('results-area').style.display = 'block';
-    document.getElementById('results-area').scrollIntoView({ behavior: 'smooth' });
+  const rows = Object.entries(byCur).map(([cur, vendors]) => `
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+      <span style="font-weight:800;font-size:13px;min-width:50px">${cur}</span>
+      <span style="font-size:11px;color:var(--muted);flex:1">${vendors.join(', ')}</span>
+      <span style="font-size:12px;font-weight:600;white-space:nowrap">1 ${cur} =</span>
+      <input type="number" id="fx_${cur}" placeholder="e.g. 16500" min="0" step="0.01"
+        style="width:130px;font-size:12px;padding:7px 10px;border:1px solid #F5D87A;border-radius:6px;background:var(--white)">
+      <span style="font-size:12px;font-weight:600">IDR</span>
+    </div>`).join('');
 
-    const noCodeCount      = S.events.filter(e => e.noCodeType !== null).length;
-    const exactContrCount  = S.events.filter(e => e.noCodeType === 'exactContract').length;
-    const possContrCount   = S.events.filter(e => e.noCodeType === 'possibleContract').length;
-    const prevSupNoMat     = S.events.filter(e => e.noCodeType === 'prevSupplier').length;
-    let msg = `✓ ${S.events.length} sourcing events generated`;
-    if (exactContrCount)  msg += ` · ✅ ${exactContrCount} contract recommended`;
-    if (possContrCount)   msg += ` · ⚠ ${possContrCount} possible contracts`;
-    if (prevSupNoMat)     msg += ` · 🔗 ${prevSupNoMat} prev supplier (desc-match)`;
-    toast(msg, 'success');
+  document.getElementById('xlPreview').innerHTML = `
+    <div style="background:#FFF8E6;border:1px solid #F5D87A;border-radius:8px;padding:16px 18px">
+      <div style="font-weight:700;font-size:13px;color:var(--amber);margin-bottom:6px">⚠️ Exchange Rate Required</div>
+      <div style="font-size:12px;color:var(--text);margin-bottom:14px">
+        The following vendors quoted in non-IDR currencies with no platform-normalized IDR price in this export.
+        Enter the exchange rate to proceed:
+      </div>
+      ${rows}
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button class="btn btn-p" onclick="applyFxRates()">✓ Apply Rates &amp; Continue</button>
+        <button class="btn btn-s btn-sm btn-danger" onclick="clearExcel()">✕ Cancel</button>
+        <span style="font-size:10px;color:var(--muted);margin-left:4px">Rates will be applied to all calculations in IDR</span>
+      </div>
+    </div>`;
 
-  } catch (err) {
-    toast('Error: ' + err.message, 'error');
-    console.error(err);
+  document.getElementById('xlPreview').style.display = 'block';
+  document.getElementById('uploadZone').style.display = 'none';
+}
+
+function applyFxRates() {
+  const gaps = window._fxGaps || [];
+  // Collect unique rates
+  const rates = {};
+  let missing = [];
+  gaps.forEach(g => {
+    if (rates[g.currency] !== undefined) return;
+    const r = Number(document.getElementById('fx_' + g.currency)?.value) || 0;
+    if (!r) { missing.push(g.currency); } else { rates[g.currency] = r; }
+  });
+  if (missing.length) { showToast('Enter rate for: ' + missing.join(', '), true); return; }
+
+  // Apply to excelData in place
+  excelData.vendors.forEach(v => {
+    v.items.forEach(vi => {
+      if (vi.bidPriceIDR === 0 && vi.bidPrice > 0 && rates[vi.currency]) {
+        vi.bidPriceIDR = vi.bidPrice * rates[vi.currency];
+        vi.spendIDR    = vi.bidPriceIDR * vi.qty;
+      }
+    });
+    v.totalBidIDR = v.items.reduce((s, it) => s + it.spendIDR, 0);
+  });
+
+  // Recalculate market price
+  const allIDR = excelData.vendors.reduce((s, v) => s + v.totalBidIDR, 0);
+  excelData.computed.allVendorIDR   = allIDR;
+  excelData.computed.marketPriceIDR = excelData.vendors.length ? allIDR / excelData.vendors.length : 0;
+
+  window._fxGaps = [];
+  renderPreview();
+  updSum();
+  showToast('✓ Rates applied — ' + Object.entries(rates).map(([c,r])=>`1 ${c} = IDR ${r.toLocaleString('id-ID')}`).join(', '));
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PARSE EXCEL — new platform export format
+// Reads: "Items and Services" (original currencies) + "Item Savings" (IDR normalized)
+//        + "Total Savings" (vendor totals IDR)
+// ═══════════════════════════════════════════════════════════════════════════
+function parseExcel(data) {
+  const wb = XLSX.read(data, {type:'array'});
+  const names = wb.SheetNames;
+
+  // Locate sheets — exact match first, then partial fallback
+  const findSheet = (key) => {
+    const k = key.toLowerCase();
+    return names.find(n => n.toLowerCase() === k)
+        || names.find(n => n.toLowerCase().includes(k));
+  };
+  const sItems   = findSheet('Items and Services');
+  const sSavings = findSheet('Item Savings');
+  const sTotal   = findSheet('Total Savings');
+  if (!sItems || !sSavings) return null;
+  // Guard: reject Summary sheet (pivot layout, wrong structure)
+  if (sItems.toLowerCase().includes('summary')) return null;
+
+  const rows = s => XLSX.utils.sheet_to_json(wb.Sheets[s], {header:1, defval:null}).slice(3).filter(r=>r&&r[2]);
+
+  // Items and Services — original currencies
+  // col indices (0-based): 2=supplier, 8=itemName, 13=qty, 14=uom, 15=basePrice, 16=baseCur, 24=bidPrice, 25=bidCur
+  const itemsRows = rows(sItems);
+
+  // Item Savings — IDR normalized
+  // col indices: 2=supplier, 8=itemName, 11=qty, 12=uom, 13=basePriceIDR, 14=bidPriceIDR
+  const savingsRows = rows(sSavings);
+
+  // Build IDR lookup: key = `${supplier}::${itemName}`
+  const idrLookup = {};
+  savingsRows.forEach(r => {
+    const key = `${String(r[2]||'').trim()}::${String(r[8]||'')}`;
+    idrLookup[key] = { basePriceIDR: Number(r[13])||0, bidPriceIDR: Number(r[14])||0 };
+  });
+
+  // Build unique items list (from savings sheet — normalized)
+  const itemsMap = {};
+  savingsRows.forEach(r => {
+    const name = String(r[8]||'');
+    if (!itemsMap[name]) {
+      const qty = Number(r[11])||0;
+      const basePriceIDR = Number(r[13])||0;
+      itemsMap[name] = { name, qty, uom: String(r[12]||''), basePriceIDR, baseTotalIDR: basePriceIDR * qty, itemId:'' };
+    }
+  });
+
+  // Build vendors from items sheet (original currency per item)
+  const vendorsMap = {};
+  itemsRows.forEach(r => {
+    const supplier    = String(r[2]||'').trim();
+    const itemName    = String(r[8]||'');
+    const qty         = Number(r[13])||0;
+    const bidPrice    = Number(r[24])||0;
+    const currency    = String(r[25]||'IDR').trim();
+    const leadTime    = r[26]!=null ? String(r[26]).trim() : '';
+    const partNumber  = r[27]!=null ? String(r[27]).trim() : '';
+    const shippingTerm= r[29]!=null ? String(r[29]).trim() : '';
+    const itemId      = r[7] !=null ? String(r[7]).trim()  : '';
+    const idr         = idrLookup[`${supplier}::${itemName}`] || {basePriceIDR:0, bidPriceIDR:0};
+    // Backfill itemId onto itemsMap (buyer-side, same across vendors)
+    if (itemsMap[itemName] && itemId && !itemsMap[itemName].itemId) itemsMap[itemName].itemId = itemId;
+    if (!vendorsMap[supplier]) vendorsMap[supplier] = { name:supplier, items:[], totalBidIDR:0 };
+    vendorsMap[supplier].items.push({ itemName, qty, bidPrice, currency, bidPriceIDR:idr.bidPriceIDR, spendIDR:idr.bidPriceIDR*qty, leadTime, shippingTerm, partNumber, itemId });
+  });
+
+  const items = Object.values(itemsMap);
+
+  // Total Savings — per vendor IDR totals
+  if (sTotal) {
+    rows(sTotal).forEach(r => {
+      const supplier = String(r[2]||'').trim();
+      if (vendorsMap[supplier]) vendorsMap[supplier].totalBidIDR = Number(r[6])||0;
+    });
+  } else {
+    // Fallback: sum item spend
+    Object.values(vendorsMap).forEach(v => {
+      v.totalBidIDR = v.items.reduce((s,it)=>s+it.spendIDR, 0);
+    });
   }
 
-  btn.classList.remove('loading'); btn.disabled = false;
+  const vendors = Object.values(vendorsMap);
+  if (!items.length || !vendors.length) return null;
+  const totalBaseIDR   = items.reduce((s,it)=>s+it.baseTotalIDR, 0);
+  const allVendorIDR   = vendors.reduce((s,v)=>s+v.totalBidIDR, 0);
+  const marketPriceIDR = vendors.length ? allVendorIDR/vendors.length : 0;
+
+  return { items, vendors, computed:{ totalBaseIDR, allVendorIDR, marketPriceIDR } };
 }
 
-// Function = derived from PG first character
-function getFunction(pg) {
-  const c = (pg[0] || '').toUpperCase();
-  if (c === 'E') return 'DS Spot Buy';
-  if (c === 'D') return 'DS Cat Mgrs';
-  if (c === 'V') return 'US Spot Buy';
-  if (c === 'U') return 'US Cat Mgrs';
-  return 'Unknown';
-}
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER PREVIEW (Section 4) — comparison table + winner selection UI
+// ═══════════════════════════════════════════════════════════════════════════
+function renderPreview() {
+  const d = excelData; if (!d) return;
+  const c = d.computed;
 
-// Category = derived from PG last character
-function getCategory(pg) {
-  const s = (pg || '').trim();
-  return s[s.length - 1]?.toUpperCase() || '?';
-}
-
-// =====================================================================
-// RENDER RESULTS
-// =====================================================================
-function renderResults() {
-  const { events, contractPRs } = S;
-  const totalPRs    = events.reduce((s, e) => s + e.prs.length, 0);
-  const noCodeEvts       = events.filter(e => e.noCodeType !== null).length;
-  const exactContrEvts   = events.filter(e => e.noCodeType === 'exactContract' || e.noCodeType === 'multiExactContract').length;
-  const possContrEvts    = events.filter(e => e.noCodeType === 'possibleContract' || e.noCodeType === 'multiPossibleContract').length;
-  const prevSupNoMatEvts = events.filter(e => e.noCodeType === 'prevSupplier').length;
-
-  // Stats
-  document.getElementById('stats-row').innerHTML = `
-    <div class="stat-box"><div class="n">${events.length}</div><div class="l">Sourcing Events</div></div>
-    <div class="stat-box"><div class="n">${totalPRs}</div><div class="l">PRs in Events</div></div>
-    <div class="stat-box"><div class="n">${contractPRs.length}</div><div class="l">Tagged to Contract</div></div>
-    <div class="stat-box"><div class="n" style="color:var(--purple)">${prevSupNoMatEvts}</div><div class="l">Prev Supplier (Desc)</div></div>
-  `;
-
-  // Events
-  const list = document.getElementById('event-list');
-  list.innerHTML = events.map((ev, i) => {
-    const isNoCode  = ev.noCodeType !== null;
-    const nct       = ev.noCodeType;
-
-    // Format price helper
-    const fmtPrice = p => p != null ? `@ ${p.toLocaleString()}` : '';
-
-    // Group label tag
-    let groupLabel;
-    if (!isNoCode) {
-      groupLabel = ev.prevSupplier !== '-'
-        ? `<span class="tag tag-supplier">${ev.prevSupplier}</span>`
-        : `<span class="tag tag-new">New Market</span>`;
-    } else if (nct === 'exactContract') {
-      groupLabel = `<span class="tag" style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;">✅ Contract Recommended</span>`;
-    } else if (nct === 'multiExactContract') {
-      groupLabel = `<span class="tag" style="background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:10px;font-weight:700;">✅ Multiple Contracts — Cheapest First</span>`;
-    } else if (nct === 'possibleContract') {
-      groupLabel = `<span class="tag" style="background:#fff8e6;border:1px solid #e8c547;color:#7a5c00;font-size:10px;font-weight:700;">⚠ Possible Contract</span>`;
-    } else if (nct === 'multiPossibleContract') {
-      groupLabel = `<span class="tag" style="background:#fff8e6;border:1px solid #e8c547;color:#7a5c00;font-size:10px;font-weight:700;">⚠ Multiple Possible Contracts — Cheapest First</span>`;
-    } else if (nct === 'prevSupplier') {
-      groupLabel = `<span class="tag" style="background:#f3e8ff;border:1px solid #c084fc;color:#7e22ce;font-size:10px;font-weight:700;">🔗 ${ev.prevSupplier}</span>`;
-    } else {
-      groupLabel = `<span class="tag" style="background:#fdf8e8;border:1px solid rgba(184,134,11,0.25);color:var(--gold);font-size:10px;font-weight:700;">MAT.GRP: ${ev.matGrpLabel}</span>`;
-    }
-
-    const prTypeTag = isNoCode
-      ? `<span class="tag" style="background:#f0f4ff;border:1px solid #b8c8f0;color:#2a4080;font-size:10px;font-weight:600;">Desc-only</span>`
-      : '';
-
-    // Banner
-    let detailBanner = '';
-    if (nct === 'exactContract' || nct === 'multiExactContract') {
-      const isMulti = nct === 'multiExactContract';
-      const cList = ev.recommendedContracts.map((c, i) =>
-        `<span style="display:inline-flex;align-items:center;gap:4px;background:${i===0?'#bbf7d0':'#f0fdf4'};border:1px solid #86efac;border-radius:4px;padding:2px 8px;margin:2px;font-size:11px;">
-          ${i===0?'⭐':''}  <strong>${c.contractNo}</strong> · ${c.contractSupplier} ${fmtPrice(c.unitPrice)}
-        </span>`).join('');
-      detailBanner = `<div style="background:#dcfce7;border-bottom:1px solid #86efac;padding:10px 16px;font-size:12px;color:#15803d;">
-        ✅ <strong>${isMulti ? '⚠ Multiple Contracts Found — sorted cheapest first:' : 'Recommended Contract:'}</strong><br>
-        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:2px;">${cList}</div>
-        <div style="margin-top:6px;font-size:11px;opacity:0.8;">Buyer to confirm before sourcing${isMulti ? ' · ⭐ = cheapest option' : ''}.</div>
-      </div>`;
-    } else if (nct === 'possibleContract' || nct === 'multiPossibleContract') {
-      const isMulti = nct === 'multiPossibleContract';
-      detailBanner = `<div style="background:#fff8e6;border-bottom:1px solid #e8c547;padding:10px 16px;font-size:12px;color:#7a5c00;">
-        ⚠ <strong>${isMulti ? 'Multiple Possible Contracts — sorted cheapest first' : 'Possible Contract Available'}</strong> — Similar contracts found (see per-PR suggestions below). Review manually before sourcing.
-      </div>`;
-    } else if (nct === 'prevSupplier') {
-      const priceStr = ev.prevSupplierPrice != null
-        ? ` &nbsp;·&nbsp; <strong>Last Price: ${ev.prevSupplierPrice.toLocaleString()}</strong>`
-        : '';
-      detailBanner = `<div style="background:#f3e8ff;border-bottom:1px solid #c084fc;padding:10px 16px;font-size:12px;color:#7e22ce;">
-        🔗 <strong>Previous Supplier Match (Desc):</strong> &nbsp;${ev.prevSupplier}${priceStr} &nbsp;— Grouped from supplier history by description similarity.
-      </div>`;
-    }
-
-    // PR table — no-nomat needs a "Suggestions" column
-    const needsSuggestCol = nct === 'possibleContract' || nct === 'multiPossibleContract';
-    const cardBorderStyle = (nct === 'exactContract' || nct === 'multiExactContract') ? 'border-color:#86efac;'
-      : (nct === 'possibleContract' || nct === 'multiPossibleContract') ? 'border-color:#e8c547;'
-      : nct === 'prevSupplier' ? 'border-color:#c084fc;'
-      : '';
-
-    const tableHead = `<thead><tr>
-      <th>Req #</th><th>Porg</th>
-      <th>${isNoCode ? 'Mat. Group' : 'Mat. Code'}</th>
-      <th>Item Description</th>
-      <th>${isNoCode ? 'UoM' : 'Mat. Group'}</th>
-      <th>Value</th><th>SAP PR #</th>
-      ${needsSuggestCol ? '<th>Suggested Contracts</th>' : ''}
-    </tr></thead>`;
-
-    const tableBody = ev.prs.map(pr => {
-      const suggCell = needsSuggestCol
-        ? `<td style="font-size:11px;color:#7a5c00;">${
-            pr.suggestedContracts && pr.suggestedContracts.length
-              ? pr.suggestedContracts.map((c, i) => `<span style="display:inline-block;background:${i===0?'#fff3cd':'#fffbeb'};border:1px solid #e8c547;border-radius:3px;padding:1px 6px;margin:1px;white-space:nowrap;">${i===0&&pr.suggestedContracts.length>1?'⭐ ':''}${c.contractNo} · ${c.contractSupplier}${c.unitPrice!=null?' @ '+c.unitPrice.toLocaleString():''}</span>`).join(' ')
-              : '<span style="color:var(--ink3)">—</span>'
-          }</td>`
-        : '';
-      return `<tr${pr.flagged ? ' style="background:#fffbeb;"' : ''}>
-        <td class="mono" style="color:var(--accent);font-weight:600">${pr.req}</td>
-        <td class="mono" style="color:var(--ink2)">${pr.porg}</td>
-        <td class="mono" style="color:${isNoCode?'var(--gold)':'var(--ink2)'}">${isNoCode ? pr.matGrp : pr.matCode}</td>
-        <td>${pr.item}</td>
-        <td class="mono" style="color:var(--ink3)">${isNoCode ? (pr.uom || '—') : pr.matGrp}</td>
-        <td>${pr.value}</td>
-        <td class="mono" style="color:var(--ink3)">${pr.sapPR}</td>
-        ${suggCell}
-      </tr>`;
+  // ── Comparison table ──────────────────────────────────────────────────
+  const vhdr = d.vendors.map(v=>`<th style="text-align:right;max-width:120px">${v.name}</th>`).join('');
+  const trows = d.items.map(it => {
+    const vcells = d.vendors.map(v => {
+      const vi = v.items.find(x=>x.itemName===it.name);
+      if (!vi) return `<td style="text-align:center;color:var(--muted)">—</td>`;
+      const ltTag  = vi.leadTime   ? `<span style="font-size:9px;color:var(--muted)">LT: ${vi.leadTime}d</span>` : '';
+      const stTag  = vi.shippingTerm ? `<span style="font-size:9px;color:var(--muted)">${vi.shippingTerm}</span>` : '';
+      const origTag = vi.currency!=='IDR' ? `<span style="color:var(--muted);font-size:9px">(${vi.currency} ${Number(vi.bidPrice).toFixed(4).replace(/\.?0+$/,'')})</span>` : '';
+      const pnTag = vi.partNumber ? `<span style="font-size:9px;color:var(--muted)">PN: ${vi.partNumber}</span>` : '';
+      const lp2   = getLastPrice(it);
+      const lpDelta = (lp2 && vi.bidPriceIDR && lp2.lastPrice)
+        ? (vi.bidPriceIDR - lp2.lastPrice) / lp2.lastPrice : null;
+      const lpTag2 = lpDelta !== null
+        ? `<span style="font-size:9px;font-weight:700;color:${lpDelta>0?'var(--red)':'var(--green)'}">
+            ${lpDelta>0?'↑':'↓'}${Math.abs(lpDelta*100).toFixed(1)}% vs LP
+           </span>` : '';
+      return `<td style="text-align:right;white-space:nowrap;vertical-align:middle">
+        ${idr(vi.bidPriceIDR)} ${origTag}
+        ${(ltTag||stTag)?`<br><span style="display:flex;gap:6px;justify-content:flex-end">${ltTag}${stTag}</span>`:''}
+        ${(pnTag||lpTag2)?`<br><span style="display:flex;gap:6px;justify-content:flex-end">${pnTag}${lpTag2}</span>`:''}
+      </td>`;
     }).join('');
+    const idTag = it.itemId ? `<span style="font-size:9px;font-weight:700;color:var(--accent);margin-right:4px">[${it.itemId}]</span>` : '';
+    const lp    = getLastPrice(it);
+    const lpCell = lp
+      ? `<td style="text-align:right;vertical-align:middle;white-space:nowrap">
+          <div style="font-weight:700;font-size:11px">${idr(lp.lastPrice)}</div>
+          ${lp.poRef ? `<div style="font-size:9px;color:var(--muted)">${lp.poRef}</div>` : ''}
+          ${lp.date  ? `<div style="font-size:9px;color:var(--muted)">${lp.date}</div>`  : ''}
+         </td>`
+      : (lastPriceMap ? `<td style="text-align:center;color:var(--muted);font-size:10px">—</td>` : '');
+    return `<tr>
+      <td style="font-weight:600;font-size:11px">${idTag}${it.name}</td>
+      <td style="text-align:right;white-space:nowrap">${num(it.qty)} ${it.uom}</td>
+      <td style="text-align:right;color:var(--muted)">${idr(it.basePriceIDR)}</td>
+      ${lpCell}
+      ${vcells}
+    </tr>`;
+  }).join('');
 
+  const lpColHdr = lastPriceMap ? `<th style="text-align:right">Last Price (IDR)</th>` : '';
+  const tableHtml = `<div class="tw" style="margin-bottom:16px">
+    <table><thead><tr>
+      <th>Item</th>
+      <th style="text-align:right">Qty</th>
+      <th style="text-align:right">Base Price (IDR)</th>
+      ${lpColHdr}
+      ${vhdr}
+    </tr></thead><tbody>${trows}</tbody></table>
+  </div>`;
 
-    return `
-    <div class="event-card" id="ec-${i}" style="${cardBorderStyle}">
-      <div class="event-row" onclick="toggleEvent(${i})">
-        <div class="event-id">${ev.id}</div>
-        <div class="event-tags">
-          <span class="tag ${ev.lob==='DS'?'tag-ds':'tag-us'}">${ev.lob}</span>
-          <span class="tag" style="background:var(--surface2);border:1px solid var(--border2);color:var(--ink2);font-size:10px;font-weight:600;">Porg: ${ev.porg}</span>
-          <span class="tag ${ev.func.includes('Spot')?'tag-spot':'tag-cat'}">${ev.func}</span>
-          <span class="tag" style="background:var(--surface2);border:1px solid var(--border2);color:var(--ink3);font-size:10px;font-weight:600;">PG: ${ev.pgFull}</span>
-          <span class="tag" style="background:var(--surface2);border:1px solid var(--border2);color:var(--ink3);font-size:10px;font-weight:600;">Cat: ${ev.category}</span>
-          ${groupLabel}
-          ${prTypeTag}
-        </div>
-        <div class="event-count">${ev.prs.length} PR${ev.prs.length > 1 ? 's' : ''}</div>
-        <div class="chevron">▼</div>
+  // ── Winner selection — per item ────────────────────────────────────────
+  const winnerRows = d.items.map((it,ii) => {
+    const itemPrices = d.vendors.map(vv=>{ const x=vv.items.find(y=>y.itemName===it.name); return x?x.bidPriceIDR:Infinity; });
+    const minPriceIDR = Math.min(...itemPrices);
+    const vendorInputs = d.vendors.map((v,vi) => {
+      const vItem = v.items.find(x=>x.itemName===it.name);
+      if (!vItem) return '';
+      const ltst = [vItem.leadTime?`LT: ${vItem.leadTime}d`:'', vItem.shippingTerm||''].filter(Boolean).join(' · ');
+      const priceDisplay = idrOrig(vItem.bidPriceIDR, vItem.bidPrice, vItem.currency) + ' /unit' + (ltst ? `  ·  ${ltst}` : '');
+      const isLowest = vItem.bidPriceIDR <= minPriceIDR;
+      return `<div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+        <input type="checkbox" id="w_${ii}_${vi}" onchange="toggleWinner(${ii},${vi},this)" style="width:14px;height:14px;cursor:pointer;flex-shrink:0">
+        <label for="w_${ii}_${vi}" style="flex:1;font-size:12px;font-weight:600;cursor:pointer">${v.name}${isLowest?'':' <span style="font-size:9px;color:var(--amber)">●</span>'}</label>
+        <span style="font-size:11px;color:var(--muted);min-width:150px;text-align:right">${priceDisplay}${vItem.partNumber?' · <span style="font-size:9px">PN: '+vItem.partNumber+'</span>':''}</span>
+        <input type="number" id="qty_${ii}_${vi}" placeholder="qty" min="0" max="${it.qty}"
+          style="width:90px;font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--white);display:none"
+          oninput="updateAssigned(${ii});checkFlag(${ii},${vi})">
       </div>
-      <div class="event-detail">
-        ${detailBanner}
-        <table class="data-table">
-          ${tableHead}
-          <tbody>${tableBody}</tbody>
-        </table>
+      <div id="flag_${ii}_${vi}" style="display:none;margin:0 0 8px 22px;padding:8px 10px;background:#FFF8E6;border:1px solid #F5D87A;border-radius:6px">
+        <div style="font-size:10px;font-weight:700;color:var(--amber);margin-bottom:4px">⚠️ Not the lowest bid for this item — rationale required</div>
+        <textarea id="rationale_${ii}_${vi}" rows="2" style="font-size:11px;width:100%;font-family:inherit" placeholder="e.g. Selected for guaranteed supply continuity despite price premium" oninput="updSum()"></textarea>
+      </div>
+      </div>`;
+    }).join('');
+    const itemIdBadge = it.itemId ? `<span style="font-size:9px;font-weight:700;color:var(--accent);margin-right:5px">[${it.itemId}]</span>` : '';
+    return `<div style="padding:12px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg)">
+      <div style="font-weight:700;font-size:12px;margin-bottom:4px">${itemIdBadge}${it.name}</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px">Expected: <strong>${num(it.qty)} ${it.uom}</strong></div>
+      ${vendorInputs}
+      <div id="assigned_${ii}" style="font-size:10px;font-weight:600;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">
+        Assigned: 0 / ${num(it.qty)} ${it.uom}
       </div>
     </div>`;
   }).join('');
 
-  // Contract section
-  const cb = document.getElementById('contract-block');
-  if (contractPRs.length > 0) {
-    cb.innerHTML = `
-      <div class="contract-block">
-        <div class="contract-block-header">🟣 PR Tagged to Contract — ${contractPRs.length} confirmed (material code + Porg matched)</div>
-        <table class="data-table">
-          <thead><tr>
-            <th>Req #</th><th>Porg</th><th>Mat Code</th><th>Item</th>
-            <th>LOB</th><th>PG</th><th>Contract No.</th><th>Contract Supplier</th>
-          </tr></thead>
-          <tbody>
-            ${contractPRs.map(pr => `
-              <tr>
-                <td class="mono" style="color:var(--purple);font-weight:600">${pr.req}</td>
-                <td class="mono">${pr.porg}</td>
-                <td class="mono">${pr.matCode}</td>
-                <td>${pr.item}</td>
-                <td>${pr.lob}</td>
-                <td class="mono">${pr.pg}</td>
-                <td class="mono">${pr.contractNo || '—'}</td>
-                <td>${pr.contractSupplier || '—'}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>`;
-  } else cb.innerHTML = '';
+  // ── Vendor terms (payment + incoterm) — shown dynamically ─────────────
+  const termsHtml = `<div id="vendorTermsWrap" style="display:none;margin-top:14px;padding:14px 16px;background:#EBF0FF;border:1px solid #C0CFFF;border-radius:8px">
+    <div style="font-weight:700;font-size:12px;color:var(--accent);margin-bottom:10px">✍ Payment Terms &amp; Incoterms — per awarded vendor</div>
+    <div id="vendorTerms"></div>
+  </div>`;
+
+  document.getElementById('xlPreview').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <span style="font-weight:700;font-size:13px;color:var(--green)">✓ Excel loaded</span>
+        <span style="font-size:11px;color:var(--muted);margin-left:8px">${d.items.length} items · ${d.vendors.length} vendors</span>
+      </div>
+      <button class="btn btn-s btn-sm btn-danger" onclick="clearExcel()">✕ Remove</button>
+    </div>
+    ${tableHtml}
+    <div style="font-weight:700;font-size:12px;margin-bottom:10px;color:var(--text)">🏆 Select Winners per Item</div>
+    ${winnerRows}
+    ${termsHtml}`;
+
+  document.getElementById('xlPreview').style.display = 'block';
+  document.getElementById('uploadZone').style.display = 'none';
 }
 
-function toggleEvent(i) {
-  document.getElementById('ec-' + i).classList.toggle('open');
-}
+// ═══════════════════════════════════════════════════════════════════════════
+// WINNER SELECTION HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+const sanitizeId = name => name.replace(/[^a-zA-Z0-9]/g,'_');
 
-// =====================================================================
-// EXPORT
-// =====================================================================
-function exportExcel() {
-  if (!S.events.length && !S.contractPRs.length) { toast('No data to export', 'error'); return; }
-  const wb = XLSX.utils.book_new();
-
-  // Summary sheet
-  const summary = S.events.map(ev => ({
-    'Event ID':               ev.id,
-    'LOB':                    ev.lob,
-    'Porg':                   ev.porg,
-    'Purchasing Group':       ev.pgFull,
-    'Function':               ev.func,
-    'Category':               ev.category,
-    'PR Type':                ev.noCodeType ? 'Description-only' : 'Coded',
-    'Grouped By':             ev.groupBy === 'supplier' ? 'Supplier' : ev.groupBy === 'contract' ? 'Contract' : 'Material Group',
-    'Material Group':         ev.matGrpLabel || '—',
-    'Previous Supplier':      ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
-    'Last Price (Prev Sup)':  ev.groupBy === 'supplier' && ev.prevSupplierPrice != null ? ev.prevSupplierPrice : '—',
-    'Contract Status':        ev.noCodeType === 'exactContract' ? 'Recommended: ' + ev.recommendedContracts.map(c=>c.contractNo).join(', ')
-                            : ev.noCodeType === 'possibleContract' ? 'Possible Contract — Review'
-                            : '',
-    'PR Count':               ev.prs.length
-  }));
-  if (S.contractPRs.length) {
-    summary.push({});
-    summary.push({ 'Event ID': 'PR TAG CONTRACT', 'LOB': '—', 'PR Count': S.contractPRs.length });
+function toggleWinner(ii, vi, cb) {
+  const qtyEl = document.getElementById(`qty_${ii}_${vi}`);
+  if (!qtyEl) return;
+  qtyEl.style.display = cb.checked ? 'inline-block' : 'none';
+  if (cb.checked) {
+    qtyEl.value = excelData?.items[ii]?.qty || '';   // auto-fill full expected qty
+  } else {
+    qtyEl.value = '';
   }
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Summary');
-
-  // Detail sheet
-  const detail = [];
-  S.events.forEach(ev => ev.prs.forEach(pr => detail.push({
-    'Event ID':               ev.id,
-    'LOB':                    pr.lob,
-    'Porg':                   pr.porg,
-    'Purchasing Group':       pr.pg,
-    'Function':               ev.func,
-    'Category':               ev.category,
-    'PR Type':                pr.prType === 'nocode' ? 'Description-only' : 'Coded',
-    'Grouped By':             ev.groupBy === 'supplier' ? 'Supplier' : ev.groupBy === 'contract' ? 'Contract' : 'Material Group',
-    'Prev Supplier':          ev.groupBy === 'supplier' ? ev.prevSupplier : '—',
-    'Last Price (Prev Sup)':  ev.groupBy === 'supplier' && ev.prevSupplierPrice != null ? ev.prevSupplierPrice : '—',
-    'Contract Status':        pr.noCodeType === 'exactContract' ? 'Recommended: ' + ev.recommendedContracts.map(c=>c.contractNo).join(', ')
-                            : pr.noCodeType === 'possibleContract' && pr.suggestedContracts && pr.suggestedContracts.length
-                              ? 'Possible: ' + pr.suggestedContracts.map(c=>c.contractNo).join(', ')
-                            : '',
-    'Req #':                  pr.req,
-    'Mat Code':               pr.matCode,
-    'Item':                   pr.item,
-    'Mat Group':              pr.matGrp,
-    'UoM':                    pr.uom || '—',
-    'Value':                  pr.value,
-    'SAP PR #':               pr.sapPR
-  })));
-  S.contractPRs.forEach(pr => detail.push({
-    'Event ID':          'PR TAG CONTRACT',
-    'LOB':               pr.lob,
-    'Porg':              pr.porg,
-    'Purchasing Group':  pr.pg,
-    'PR Type':           'Coded',
-    'Req #':             pr.req,
-    'Mat Code':          pr.matCode,
-    'Item':              pr.item,
-    'Mat Group':         pr.matGrp,
-    'Value':             pr.value,
-    'SAP PR #':          pr.sapPR,
-    'Contract No':       pr.contractNo,
-    'Contract Supplier': pr.contractSupplier
-  }));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detail), 'Detail');
-
-  XLSX.writeFile(wb, `SOCO_Output_${today()}.xlsx`);
-  toast('Excel exported', 'success');
+  updateAssigned(ii);
+  updateVendorTerms();
+  checkFlag(ii, vi);
+  updSum();
 }
 
-function exportJSON() {
-  const blob = new Blob([JSON.stringify({ events: S.events, contractPRs: S.contractPRs }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `SOCO_Output_${today()}.json`;
-  a.click();
-  toast('JSON exported', 'success');
+// Show/hide non-lowest-bidder rationale box for a given item/vendor cell
+function checkFlag(ii, vi) {
+  if (!excelData) return;
+  const it = excelData.items[ii];
+  const vItem = excelData.vendors[vi].items.find(x=>x.itemName===it.name);
+  if (!vItem) return;
+  const prices = excelData.vendors.map(vv=>{ const x=vv.items.find(y=>y.itemName===it.name); return x?x.bidPriceIDR:Infinity; });
+  const minPriceIDR = Math.min(...prices);
+  const isLowest = vItem.bidPriceIDR <= minPriceIDR;
+  const cb   = document.getElementById(`w_${ii}_${vi}`);
+  const flag = document.getElementById(`flag_${ii}_${vi}`);
+  if (flag) flag.style.display = (cb?.checked && !isLowest) ? 'block' : 'none';
 }
 
-// =====================================================================
-// SIDEBAR STATUS
-// =====================================================================
-async function updateSidebarStatus() {
-  for (const type of ['supplier', 'contract']) {
-    const meta = await dbGet('meta', type);
-    const dot = document.getElementById('dot-' + type);
-    const lbl = document.getElementById('lbl-' + type);
-    if (meta && meta.count) {
-      dot.className = 'status-dot ok';
-      lbl.textContent = `${type === 'supplier' ? 'Suppliers' : 'Contracts'}: ${(meta.count).toLocaleString()}`;
-      S.libMeta[type] = meta;
-    } else {
-      dot.className = 'status-dot';
-      lbl.textContent = `${type === 'supplier' ? 'Supplier' : 'Contract'} library empty`;
+function updateAssigned(ii) {
+  if (!excelData) return;
+  const it = excelData.items[ii];
+  let total = 0;
+  excelData.vendors.forEach((_,vi) => {
+    const cb  = document.getElementById(`w_${ii}_${vi}`);
+    const qty = document.getElementById(`qty_${ii}_${vi}`);
+    if (cb?.checked) total += Number(qty?.value)||0;
+  });
+  const el = document.getElementById(`assigned_${ii}`);
+  if (el) {
+    const over = total > it.qty;
+    el.textContent = `Assigned: ${num(total)} / ${num(it.qty)} ${it.uom}`;
+    el.style.color = over ? 'var(--red)' : total===it.qty ? 'var(--green)' : 'var(--muted)';
+  }
+  updSum();
+}
+
+function updateVendorTerms() {
+  const winners = getWinningVendorNames();
+  const container = document.getElementById('vendorTerms');
+  const wrap      = document.getElementById('vendorTermsWrap');
+  if (!container || !wrap) return;
+  wrap.style.display = winners.length ? 'block' : 'none';
+  // Keep existing values when re-rendering
+  const saved = {};
+  winners.forEach(n => {
+    // Auto-populate Incoterm from Excel shipping term if field is currently empty
+    const existingInc = document.getElementById(`inc_${sanitizeId(n)}`)?.value || '';
+    const v = excelData?.vendors.find(vv=>vv.name===n);
+    const autoInc = existingInc || (v?.items?.[0]?.shippingTerm || '');
+    saved[n] = {
+      pay: document.getElementById(`pay_${sanitizeId(n)}`)?.value || '',
+      inc: autoInc
+    };
+  });
+  container.innerHTML = winners.map(vName => `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <div style="font-weight:700;font-size:12px;min-width:220px;flex-shrink:0;color:var(--green)">✓ ${vName}</div>
+      <div class="fg" style="flex:1;min-width:120px">
+        <label class="fl">Payment Term</label>
+        <input type="text" id="pay_${sanitizeId(vName)}" placeholder="e.g. AP18" value="${saved[vName]?.pay||''}" oninput="updSum()">
+      </div>
+      <div class="fg" style="flex:1;min-width:120px">
+        <label class="fl">Incoterm</label>
+        <input type="text" id="inc_${sanitizeId(vName)}" placeholder="e.g. FCO" value="${saved[vName]?.inc||''}" oninput="updSum()">
+      </div>
+    </div>`).join('');
+}
+
+function getWinningVendorNames() {
+  if (!excelData) return [];
+  const names = new Set();
+  excelData.items.forEach((_,ii) => {
+    excelData.vendors.forEach((v,vi) => {
+      const cb = document.getElementById(`w_${ii}_${vi}`);
+      const qty = document.getElementById(`qty_${ii}_${vi}`);
+      if (cb?.checked && (Number(qty?.value)||0) > 0) names.add(v.name);
+    });
+  });
+  return [...names];
+}
+
+// Build winnersByVendor from UI state
+function getWinnerData() {
+  if (!excelData) return {};
+  const result = {};
+  excelData.items.forEach((it,ii) => {
+    excelData.vendors.forEach((v,vi) => {
+      const cb    = document.getElementById(`w_${ii}_${vi}`);
+      const qtyEl = document.getElementById(`qty_${ii}_${vi}`);
+      if (!cb?.checked) return;
+      const awardedQty = Number(qtyEl?.value)||0;
+      if (awardedQty <= 0) return;
+      const vItem = v.items.find(x=>x.itemName===it.name);
+      if (!vItem) return;
+      if (!result[v.name]) {
+        result[v.name] = {
+          items:[], totalSpendIDR:0,
+          payment:  document.getElementById(`pay_${sanitizeId(v.name)}`)?.value||'',
+          incoterm: document.getElementById(`inc_${sanitizeId(v.name)}`)?.value||''
+        };
+      }
+      const spendIDR = vItem.bidPriceIDR * awardedQty;
+      const allPrices = excelData.vendors.map(vv=>{ const x=vv.items.find(y=>y.itemName===it.name); return x?x.bidPriceIDR:Infinity; });
+      const isLowest = vItem.bidPriceIDR <= Math.min(...allPrices);
+      const rationale = document.getElementById(`rationale_${ii}_${vi}`)?.value || '';
+      result[v.name].items.push({ itemName:it.name, itemId:it.itemId||'', partNumber:vItem.partNumber||'', qty:awardedQty, uom:it.uom, bidPrice:vItem.bidPrice, currency:vItem.currency, bidPriceIDR:vItem.bidPriceIDR, spendIDR, isLowest, rationale, leadTime:vItem.leadTime||'', shippingTerm:vItem.shippingTerm||'' });
+      result[v.name].totalSpendIDR += spendIDR;
+    });
+  });
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PER-WINNER METRICS (base & market scoped to their awarded items only)
+// ═══════════════════════════════════════════════════════════════════════════
+function winnerMetrics(vData) {
+  if (!excelData) return {baseTotal:0, marketTotal:0, savingsVsBase:0, savingsVsMarket:0, basePct:0, marketPct:0};
+  const d = excelData;
+  let baseTotal=0, marketTotal=0;
+  vData.items.forEach(wi => {
+    const it = d.items.find(x=>x.name===wi.itemName);
+    if (it) baseTotal += it.basePriceIDR * wi.qty;
+    const prices = d.vendors.map(v=>{ const vi=v.items.find(x=>x.itemName===wi.itemName); return vi?vi.bidPriceIDR:0; }).filter(p=>p>0);
+    const avgP = prices.length ? prices.reduce((a,b)=>a+b,0)/prices.length : 0;
+    marketTotal += avgP * wi.qty;
+  });
+  const savingsVsBase   = baseTotal   - vData.totalSpendIDR;
+  const savingsVsMarket = marketTotal - vData.totalSpendIDR;
+  return { baseTotal, marketTotal, savingsVsBase, basePct:baseTotal?savingsVsBase/baseTotal:0, savingsVsMarket, marketPct:marketTotal?savingsVsMarket/marketTotal:0 };
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AWARD SUMMARY (Section 2) — fed from winner selection
+// ═══════════════════════════════════════════════════════════════════════════
+function updSum() {
+  const empty   = document.getElementById('sumEmpty');
+  const cardsEl = document.getElementById('sumCards');
+  const totEl   = document.getElementById('sumTotals');
+
+  const winners = getWinnerData();
+  if (!excelData || !Object.keys(winners).length) {
+    empty.style.display='block'; cardsEl.style.display='none'; totEl.style.display='none'; return;
+  }
+  empty.style.display='none'; cardsEl.style.display='flex'; totEl.style.display='block';
+
+  const d = excelData; const c = d.computed;
+  const totalWinnerSpendIDR = Object.values(winners).reduce((s,v)=>s+v.totalSpendIDR,0);
+  const caVsBase   = c.totalBaseIDR   - totalWinnerSpendIDR;
+  const caVsMarket = c.marketPriceIDR - totalWinnerSpendIDR;
+
+  // Per-winner cards
+  cardsEl.innerHTML = Object.entries(winners).map(([vName,vData],wi)=>{
+    const m = winnerMetrics(vData);
+    return `<div style="background:var(--green-lt);border:1px solid #b6e8d0;border-radius:8px;padding:12px 16px;min-width:220px;flex:1">
+      <div style="font-weight:700;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Winner ${wi+1}</div>
+      <div style="font-weight:700;font-size:13px;color:var(--text);margin-bottom:8px">✓ ${vName}</div>
+      <div class="sl">Items Awarded</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:7px">${vData.items.map(i=>i.itemName).join(', ')}</div>
+      <div class="sl">Total Awarded Spend (IDR)</div>
+      <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:6px">${idr(vData.totalSpendIDR)}</div>
+      ${(()=>{const ls=vendorLTST(vData);return [ls.leadTime?`<span style="font-size:11px;margin-bottom:2px;display:block"><span style="font-weight:700;color:var(--muted)">Lead Time:</span> ${ls.leadTime}${ls.ltConsistent?' days':' days (varies)'}</span>`:'',ls.shippingTerm?`<span style="font-size:11px;margin-bottom:2px;display:block"><span style="font-weight:700;color:var(--muted)">Shipping:</span> ${ls.shippingTerm}${ls.stConsistent?'':' (varies)'}</span>`:''].join('');})()}
+      ${vData.payment?`<div style="font-size:11px;margin-bottom:2px"><span style="font-weight:700;color:var(--muted)">Payment:</span> ${vData.payment}</div>`:''}
+      ${vData.incoterm?`<div style="font-size:11px;margin-bottom:6px"><span style="font-weight:700;color:var(--muted)">Incoterm:</span> ${vData.incoterm}</div>`:''}
+      <div class="sl" style="margin-top:4px">Total Spend vs Base Price</div>
+      <div style="font-size:11px;font-weight:700;color:${m.savingsVsBase>=0?'var(--green)':'var(--red)'};margin-bottom:3px">
+        ${idr(vData.totalSpendIDR)} vs ${idr(m.baseTotal)} → ${m.savingsVsBase>=0?'savings':'over'} ${idr(Math.abs(m.savingsVsBase))} (${Math.abs(m.basePct*100).toFixed(1)}%)
+      </div>
+      <div class="sl">Total Spend vs Market Price</div>
+      <div style="font-size:11px;font-weight:700;color:${m.savingsVsMarket>=0?'var(--green)':'var(--red)'}">
+        ${idr(vData.totalSpendIDR)} vs ${idr(m.marketTotal)} → ${m.savingsVsMarket>=0?'savings':'over'} ${idr(Math.abs(m.savingsVsMarket))} (${Math.abs(m.marketPct*100).toFixed(1)}%)
+      </div>
+    </div>`;
+  }).join('');
+
+  // Totals bar
+  const setEl=(eid,val,green)=>{const el=document.getElementById(eid);if(!el)return;el.textContent=val;if(green!==undefined)el.style.color=green?'var(--green)':'var(--red)';};
+  setEl('s_spend', idr(totalWinnerSpendIDR));
+  setEl('s_cai',   idr(Math.abs(caVsBase)),   caVsBase>=0);
+  setEl('s_cam',   idr(Math.abs(caVsMarket)),  caVsMarket>=0);
+  setEl('s_pct',   (Math.abs(c.marketPriceIDR?caVsMarket/c.marketPriceIDR:0)*100).toFixed(1)+'%', caVsMarket>=0);
+  document.getElementById('s_win').textContent = Object.keys(winners).join(', ');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// GENERATOR
+// ═══════════════════════════════════════════════════════════════════════════
+// Smart collapse: if lead time/shipping consistent across all winner's items → vendor level
+// otherwise → per item level
+function vendorLTST(vData) {
+  const lts = [...new Set(vData.items.map(i=>i.leadTime||'').filter(Boolean))];
+  const sts = [...new Set(vData.items.map(i=>i.shippingTerm||'').filter(Boolean))];
+  return {
+    ltConsistent:  lts.length <= 1,
+    stConsistent:  sts.length <= 1,
+    leadTime:      lts.length === 1 ? lts[0] : lts.join(' / '),
+    shippingTerm:  sts.length === 1 ? sts[0] : sts.join(' / ')
+  };
+}
+
+function gen() {
+  updSum();
+  const winners = getWinnerData();
+  const now = new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  let o = '';
+
+  // ── Header ──────────────────────────────────────────────────────────────
+  o += D2+'\n';
+  o += ctr('TENDER AWARD JUSTIFICATION')+'\n';
+  o += ctr('Date: '+now)+'\n';
+  o += D2+'\n';
+
+  // ── 1. Background ────────────────────────────────────────────────────────
+  const need=v('bg_need'), oa=v('bg_oa');
+  o += '\n1.  BACKGROUND & RATIONALE\n'+D1+'\n';
+  if (need) o += '  Operational Need:\n'+wrap(need)+'\n\n';
+  if (oa)   o += '  Previous OA / PO Reference:\n'+wrap(oa)+'\n\n';
+
+  // ── 2. Award Summary ─────────────────────────────────────────────────────
+  if (excelData && Object.keys(winners).length) {
+    const d=excelData; const c=d.computed; const kw=44;
+    const totalWinnerSpendIDR = Object.values(winners).reduce((s,vv)=>s+vv.totalSpendIDR,0);
+    const caVsBase   = c.totalBaseIDR   - totalWinnerSpendIDR;
+    const caVsMarket = c.marketPriceIDR - totalWinnerSpendIDR;
+    const caVsBasePct   = c.totalBaseIDR   ? caVsBase/c.totalBaseIDR   : 0;
+    const caVsMarketPct = c.marketPriceIDR ? caVsMarket/c.marketPriceIDR : 0;
+    const winnerNames = Object.keys(winners).join(', ');
+    const bidderList  = d.vendors.map((vv,i)=>`\n      ${i+1}. ${vv.name}`).join('');
+
+    o += '\n'+D1+'\n2.  AWARD SUMMARY\n'+D1+'\n\n';
+    o += `  ${'Bidders List'.padEnd(kw)}: ${bidderList}\n`;
+    o += kv('Awarded To',                       winnerNames,                   kw);
+    o += kv('Total Awarded Spend',              idr(totalWinnerSpendIDR),      kw);
+    o += kv('Total Base Price (all items)',      idr(c.totalBaseIDR),           kw);
+    o += kv('Average Market Price (all vendors)',`${idr(c.marketPriceIDR)}  (${d.vendors.length} vendor avg)`, kw);
+    o += kv('Total Spend vs Base Price',         `${idr(totalWinnerSpendIDR)}  vs  ${idr(c.totalBaseIDR)}  →  ${caVsBase>=0?'savings':'over'} ${idr(Math.abs(caVsBase))}  (${Math.abs(caVsBasePct*100).toFixed(1)}%)`, kw);
+    o += kv('Total Spend vs Market Price',       `${idr(totalWinnerSpendIDR)}  vs  ${idr(c.marketPriceIDR)}  →  ${caVsMarket>=0?'savings':'over'} ${idr(Math.abs(caVsMarket))}  (${Math.abs(caVsMarketPct*100).toFixed(1)}%)`, kw);
+    // Total vs Last Price (aggregate across all winner items)
+    if (lastPriceMap) {
+      let totalLP=0, lpOk=true;
+      Object.values(winners).forEach(vd=>{ vd.items.forEach(wi=>{ const itObj=d.items.find(x=>x.name===wi.itemName); const lpr=itObj?getLastPrice(itObj):null; if(lpr&&lpr.lastPrice) totalLP+=lpr.lastPrice*wi.qty; else lpOk=false; }); });
+      if (totalLP>0) { const ld=(totalWinnerSpendIDR-totalLP)/totalLP; o += kv('Total Spend vs Last Price', `${idr(totalWinnerSpendIDR)}  vs  ${idr(totalLP)}  →  ${ld>=0?'↑':'↓'}${Math.abs(ld*100).toFixed(1)}% vs LP${!lpOk?' (partial coverage)':''}`, kw); }
     }
+    o += '\n';
+
+    // Per-winner breakdown
+    Object.entries(winners).forEach(([vName,vData],wi)=>{
+      const m = winnerMetrics(vData);
+      o += `  Winner ${wi+1}: ${vName}\n`;
+      const ltst2 = vendorLTST(vData);
+      o += kv('    Total Awarded Spend',        idr(vData.totalSpendIDR), kw);
+      if (ltst2.leadTime)    o += kv('    Lead Time',     ltst2.leadTime + (ltst2.ltConsistent ? ' days' : ' days (varies)'), kw);
+      if (ltst2.shippingTerm)o += kv('    Incoterm',      ltst2.shippingTerm + (ltst2.stConsistent ? '' : ' (varies)'), kw);
+      if (vData.payment)  o += kv('    Payment Term',  vData.payment,  kw);
+      o += kv('    Total Spend vs Base Price',  `${idr(vData.totalSpendIDR)}  vs  ${idr(m.baseTotal)}  →  ${m.savingsVsBase>=0?'savings':'over'} ${idr(Math.abs(m.savingsVsBase))}  (${Math.abs(m.basePct*100).toFixed(1)}%)`, kw);
+      o += kv('    Total Spend vs Market Price',`${idr(vData.totalSpendIDR)}  vs  ${idr(m.marketTotal)}  →  ${m.savingsVsMarket>=0?'savings':'over'} ${idr(Math.abs(m.savingsVsMarket))}  (${Math.abs(m.marketPct*100).toFixed(1)}%)`, kw);
+      if (lastPriceMap) {
+        let vLP=0, vLPOk=true;
+        vData.items.forEach(wi=>{ const itObj=excelData.items.find(x=>x.name===wi.itemName); const lpr=itObj?getLastPrice(itObj):null; if(lpr&&lpr.lastPrice) vLP+=lpr.lastPrice*wi.qty; else vLPOk=false; });
+        if (vLP>0) { const ld=(vData.totalSpendIDR-vLP)/vLP; o += kv('    Total Spend vs Last Price',`${idr(vData.totalSpendIDR)}  vs  ${idr(vLP)}  →  ${ld>=0?'↑':'↓'}${Math.abs(ld*100).toFixed(1)}% vs LP${!vLPOk?' (partial)':''}`, kw); }
+      }
+      o += '\n';
+    });
   }
+
+  // ── 3. Justification & Special Conditions ────────────────────────────────
+  const why=v('j_why'), pen=v('j_pen');
+  o += D1+'\n3.  JUSTIFICATION & SPECIAL CONDITIONS\n'+D1+'\n';
+  if (why) o += '  Award Rationale:\n'+wrap(why)+'\n\n';
+  if (pen) o += '  Penalty / Quality Clauses:\n'+wrap(pen)+'\n';
+  if (!why && !pen) o += '\n  [TO BE FILLED: Award rationale and special conditions]\n';
+  o += '\n';
+
+  // ── 4. Vendor Comparison & Award ─────────────────────────────────────────
+  o += D1+'\n4.  VENDOR COMPARISON & AWARD\n'+D1+'\n\n';
+  if (excelData) {
+    const d=excelData;
+    d.vendors.forEach((vv,i)=>{
+      const isW = !!winners[vv.name];
+      if (isW) {
+        const vData = winners[vv.name];
+        const ltst = vendorLTST(vData);
+        o += `  ✓ WINNER  ${vv.name}\n`;
+        vData.items.forEach((it,j)=>{
+          const idPfx = it.itemId    ? `[${it.itemId}] ` : '';
+          const pnSfx = it.partNumber ? ` [PN: ${it.partNumber}]` : '';
+          o += `      ${j+1}. ${idPfx}${it.itemName}${pnSfx}  —  qty ${num(it.qty)} ${it.uom}  @  ${idrOrig(it.bidPriceIDR,it.bidPrice,it.currency)}/unit  =  ${idr(it.spendIDR)}\n`;
+          const itObj2   = excelData.items.find(x=>x.name===it.itemName);
+          // Delta vs Base Price (always shown)
+          if (itObj2 && itObj2.basePriceIDR && it.bidPriceIDR) {
+            const db = (it.bidPriceIDR - itObj2.basePriceIDR) / itObj2.basePriceIDR;
+            let deltaLine = `         ${db>=0?'↑':'↓'}${Math.abs(db*100).toFixed(1)}% vs Base  (base: ${idr(itObj2.basePriceIDR)}/unit)`;
+            // Delta vs Last Price (only when LP file loaded)
+            if (lastPriceMap) {
+              const lpr2 = getLastPrice(itObj2);
+              if (lpr2 && lpr2.lastPrice) {
+                const dl = (it.bidPriceIDR - lpr2.lastPrice) / lpr2.lastPrice;
+                deltaLine += `  ·  ${dl>=0?'↑':'↓'}${Math.abs(dl*100).toFixed(1)}% vs LP  (last: ${idr(lpr2.lastPrice)}/unit)`;
+              }
+            }
+            o += deltaLine + '\n';
+          }
+          if (!it.isLowest) {
+            o += `         ⚠ Non-lowest bid for this item — Rationale: ${it.rationale || '[TO BE FILLED]'}\n`;
+          }
+          // Decision 3X: per-item LT/shipping if varying across this vendor's items
+          if (!ltst.ltConsistent && it.leadTime)    o += `         Lead Time     : ${it.leadTime} days\n`;
+          if (!ltst.stConsistent && it.shippingTerm) o += `         Incoterm      : ${it.shippingTerm}\n`;
+        });
+        o += `      ${'─'.repeat(52)}\n`;
+        o += kv('  Total Awarded Spend', idr(vData.totalSpendIDR), 30);
+        // Decision 3Y: vendor-level LT/shipping if consistent
+        if (ltst.ltConsistent && ltst.leadTime)     o += kv('  Lead Time',      ltst.leadTime + ' days', 30);
+        if (ltst.stConsistent && ltst.shippingTerm) o += kv('  Incoterm',       ltst.shippingTerm,       30);
+        if (vData.payment)  o += kv('  Payment Term',  vData.payment,           30);
+      } else {
+        o += `  Vendor ${i+1}  ${vv.name}\n`;
+        o += kv('  Total Bid (IDR)', idr(vv.totalBidIDR), 30);
+      }
+      o += '\n';
+    });
+  } else {
+    o += '  [TO BE FILLED: Upload Excel to populate vendor comparison]\n\n';
+  }
+
+  // ── Footer ───────────────────────────────────────────────────────────────
+  o += '\n'+D2+'\n';
+  o += ctr('[End of Justification Document]')+'\n';
+  o += D2+'\n';
+
+  document.getElementById('outArea').textContent=o;
+  document.getElementById('outArea').style.display='block';
+  document.getElementById('outPh').style.display='none';
+  document.getElementById('copyCta').style.display='flex';
+  document.getElementById('outArea').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-function checkLibWarning() {
-  const warn = document.getElementById('lib-warning');
-  const hasSup = S.libMeta.supplier && S.libMeta.supplier.count;
-  const hasCon = S.libMeta.contract && S.libMeta.contract.count;
-  warn.style.display = (!hasSup || !hasCon) ? 'flex' : 'none';
+// ═══════════════════════════════════════════════════════════════════════════
+// COPY
+// ═══════════════════════════════════════════════════════════════════════════
+function copyOut() {
+  const txt=document.getElementById('outArea').textContent;
+  const btn=document.getElementById('copyBtn');
+  navigator.clipboard.writeText(txt)
+    .then(()=>{btn.textContent='✓ Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='📋 Copy to Clipboard';btn.classList.remove('copied');},2500);})
+    .catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);btn.textContent='✓ Copied!';setTimeout(()=>btn.textContent='📋 Copy to Clipboard',2500);});
 }
 
-// =====================================================================
-// UTILS
-// =====================================================================
-function norm(s) { return (s || '').toString().trim().toUpperCase(); }
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-function today() { return new Date().toISOString().slice(0,10); }
-
-let toastTimer;
-function toast(msg, type) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.className = 'toast show' + (type ? ' ' + type : '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+// ═══════════════════════════════════════════════════════════════════════════
+// CLEAR
+// ═══════════════════════════════════════════════════════════════════════════
+function clearExcel() {
+  excelData = null;
+  document.getElementById('xlPreview').style.display='none';
+  document.getElementById('xlPreview').innerHTML='';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('xlFile').value='';
+  updSum();
 }
 
-// =====================================================================
-// BOOT
-// =====================================================================
-(async () => {
-  await initDB();
-  await updateSidebarStatus();
-})();
+function clearForm() {
+  if (!confirm('Clear everything?')) return;
+  ['bg_need','bg_oa','j_why','j_pen'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  clearExcel();
+  document.getElementById('outArea').style.display='none';
+  document.getElementById('outPh').style.display='block';
+  document.getElementById('copyCta').style.display='none';
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────────
+updSum();
 </script>
 </body>
 </html>
